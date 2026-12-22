@@ -119,6 +119,43 @@
         0 2px 4px rgba(0, 0, 0, 0.3);
     }
 
+    /* 접은 화면 시안용 상단 대각선 단차(바이저) 라인 */
+    .visor-wrap {
+      position: relative;
+      padding-bottom: 14px;
+    }
+    .visor-svg {
+      position: absolute;
+      left: -8px;
+      right: -8px;
+      bottom: 0;
+      width: calc(100% + 16px);
+      height: 20px;
+      pointer-events: none;
+    }
+    @media (min-width: 600px) {
+      .visor-wrap {
+        padding-bottom: 6px;
+        border-bottom: 2px solid rgba(143, 29, 24, 0.7);
+      }
+      .visor-svg { display: none; }
+    }
+
+    /* 접은 화면 4구역 정확한 세로 비율 (시안 1:1 매칭, 중간 빈 여백 제거) */
+    .folded-stack {
+      display: grid;
+      grid-template-rows: minmax(0, 1.38fr) auto minmax(0, 0.85fr);
+      gap: 0.65rem;
+      align-items: stretch;
+    }
+    @media (min-width: 600px) {
+      .folded-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+      }
+    }
+
     /* 흰색 카메라 베젤 화면 */
     .white-bezel {
       background: linear-gradient(180deg, #f3f4f6 0%, #dfe3e8 100%);
@@ -126,7 +163,7 @@
       box-shadow:
         inset 0 2px 2px rgba(255, 255, 255, 0.8),
         0 4px 10px rgba(0, 0, 0, 0.28);
-      clip-path: polygon(0 0, 100% 0, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 24px 100%, 0 calc(100% - 24px));
     }
 
     /* 검정 셔터 버튼 */
@@ -287,40 +324,46 @@
   <!-- Main Shell -->
   <div class="safe-shell pokedex-frame w-full h-full flex flex-col gap-2 min-[600px]:gap-2.5 overflow-hidden">
 
-    <!-- Top Pokedex Visor Header -->
-    <header class="shrink-0 flex items-center justify-between gap-2 pb-2 min-[600px]:pb-1.5 border-b-2 border-[#8f1d18]/70">
-      <div class="flex items-center gap-2.5 min-[600px]:gap-3">
+    <!-- Top Pokedex Visor Header (시안 대각선 단차 라인 포함) -->
+    <header class="visor-wrap shrink-0 flex items-center justify-between gap-2 pt-1">
+      <div class="flex items-center gap-3">
         <!-- Blue Orb with CAM inside -->
-        <button id="headerCamBtn" type="button" aria-label="카메라 켜기" class="cam-orb w-14 h-14 rounded-full flex items-center justify-center text-white font-black text-xs tracking-wider active:scale-95 transition shrink-0">
+        <button id="headerCamBtn" type="button" aria-label="카메라 켜기" class="cam-orb w-[62px] h-[62px] min-[600px]:w-14 min-[600px]:h-14 rounded-full flex items-center justify-center text-white font-black text-xs tracking-wider active:scale-95 transition shrink-0">
           <span>CAM</span>
         </button>
         <!-- Indicator Lights -->
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 -mt-5 min-[600px]:mt-0">
           <span class="led-dot led-red w-3.5 h-3.5 rounded-full"></span>
           <span class="led-dot led-yellow w-3.5 h-3.5 rounded-full"></span>
           <span class="led-dot led-green w-3.5 h-3.5 rounded-full"></span>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 min-[600px]:gap-2">
-        <button id="openApiModalBtn" type="button" class="dex-top-btn px-3 py-1.5 min-[600px]:px-3.5 min-[600px]:py-1.5 rounded-lg text-white text-[11px] min-[600px]:text-xs font-bold active:scale-95 transition">
+      <div class="flex items-center gap-1.5 min-[600px]:gap-2 -mt-5 min-[600px]:mt-0">
+        <button id="openApiModalBtn" type="button" class="dex-top-btn px-3 py-1.5 min-[600px]:px-3.5 rounded-lg text-white text-[11px] min-[600px]:text-xs font-bold active:scale-95 transition">
           API 키
         </button>
-        <label for="fileInput" class="dex-top-btn cursor-pointer px-3 py-1.5 min-[600px]:px-3.5 min-[600px]:py-1.5 rounded-lg text-white text-[11px] min-[600px]:text-xs font-bold active:scale-95 transition">
+        <label for="fileInput" class="dex-top-btn cursor-pointer px-3 py-1.5 min-[600px]:px-3.5 rounded-lg text-white text-[11px] min-[600px]:text-xs font-bold active:scale-95 transition">
           사진 선택
         </label>
         <input id="fileInput" type="file" accept="image/*" class="hidden" />
       </div>
+
+      <!-- Classic stepped Pokédex visor ridge (Folded ONLY) -->
+      <svg class="visor-svg" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M 0 18 L 155 18 Q 170 18 180 10 L 195 3 L 400 3" fill="none" stroke="#7d1712" stroke-width="4" stroke-linecap="round"/>
+        <path d="M 0 21 L 157 21 Q 172 21 182 13 L 197 6 L 400 6" fill="none" stroke="rgba(255,160,150,0.35)" stroke-width="1.5"/>
+      </svg>
     </header>
 
     <!-- Body: Folded = Single column zero-scroll / Unfolded = Left | Hinge | Right -->
     <main class="book-grid flex-1 min-h-0 overflow-hidden">
 
       <!-- ================= LEFT PAGE (Camera + Controls) ================= -->
-      <section class="flex-1 min-h-0 flex flex-col gap-2.5 min-[600px]:gap-2.5 min-[600px]:pr-2.5 pt-1 min-[600px]:pt-0 overflow-hidden">
+      <section class="folded-stack flex-1 min-h-0 min-[600px]:pr-2.5 pt-2 min-[600px]:pt-0 overflow-hidden">
 
-        <!-- White Bezel Screen: Folded = compact upper-middle mockup size; Unfolded = fills left panel -->
-        <div class="white-bezel w-[88%] mx-auto h-[34dvh] max-h-[290px] min-h-[190px] shrink-0 min-[600px]:w-full min-[600px]:mx-0 min-[600px]:h-auto min-[600px]:max-h-none min-[600px]:min-h-0 min-[600px]:flex-1 rounded-2xl p-2 min-[600px]:p-2.5 flex flex-col gap-1.5 overflow-hidden">
+        <!-- White Bezel Screen: Folded = exact chunky 4:3 mockup TV bezel; Unfolded = fills left panel -->
+        <div class="white-bezel w-[88%] mx-auto h-full min-[600px]:w-full min-[600px]:mx-0 min-[600px]:flex-1 min-[600px]:min-h-0 rounded-2xl p-2.5 min-[600px]:p-2.5 flex flex-col gap-2 overflow-hidden">
           <!-- Two tiny top sensors -->
           <div class="shrink-0 flex items-center justify-center gap-3">
             <span class="w-2 h-2 rounded-full bg-red-600 border border-red-950/60 shadow-inner"></span>
@@ -333,7 +376,7 @@
               <!-- Live Video -->
               <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
               <!-- Captured/Selected Photo -->
-              <img id="previewImage" alt="스캔 미리보기" class="w-full h-full object-contain hidden" />
+              <img id="previewImage" alt="스캔 미리보기" class="w-full h-full object-cover hidden" />
               <!-- Retro Pixel Sprite Mode (toggled by Red/Blue bars) -->
               <div id="pixelView" class="hidden w-full h-full bg-[#c9d6be] flex-col items-center justify-center p-2 relative">
                 <span id="pixelNoLabel" class="absolute top-1.5 left-2.5 text-[11px] font-bold text-[#243322] font-mono">NO.0025</span>
@@ -381,8 +424,8 @@
           촬영 / AI 포켓몬 인식
         </button>
 
-        <!-- Bottom Controls Deck: Folded fills remaining space comfortably like mockup -->
-        <div class="flex-1 min-h-0 min-[600px]:flex-none w-[97%] mx-auto min-[600px]:w-full min-[600px]:mx-0 flex items-center justify-between gap-2.5 py-1 min-[600px]:py-0">
+        <!-- Bottom Controls Deck: Tight under scan bar, zero dead red gap -->
+        <div class="min-h-0 min-[600px]:flex-none w-[97%] mx-auto min-[600px]:w-full min-[600px]:mx-0 flex items-center justify-between gap-2.5 py-0.5 min-[600px]:py-0">
           <!-- Left cluster: Black shutter + Mini green LCD -->
           <div class="flex flex-col items-center justify-center gap-3 shrink-0">
             <button id="shutterBtn" type="button" aria-label="촬영 및 인식" class="black-round-btn w-12 h-12 min-[600px]:w-11 min-[600px]:h-11 rounded-full active:scale-90 transition"></button>
@@ -393,15 +436,15 @@
           </div>
 
           <!-- Center cluster: Red/Blue view toggle bars + Folded chunky card -->
-          <div class="flex-1 min-w-0 h-full min-[600px]:h-auto flex flex-col justify-center gap-2.5 min-[600px]:gap-2">
-            <!-- Red / Blue Toggle Bars (접힘: 아래 카드 그림 ↔ 도트 / 펼침: 왼쪽 창 사진 ↔ 도트) -->
-            <div class="shrink-0 flex items-center justify-center gap-3">
-              <button id="viewPhotoBtn" type="button" title="애니/촬영 이미지 보기" class="pill-red flex-1 max-w-[74px] h-3.5 rounded-full active:scale-95 transition" aria-label="공식 이미지 / 촬영 사진 보기"></button>
-              <button id="viewPixelBtn" type="button" title="도트(픽셀) 이미지 보기" class="pill-blue flex-1 max-w-[74px] h-3.5 rounded-full active:scale-95 transition" aria-label="도트 픽셀 이미지 보기"></button>
+          <div class="flex-1 min-w-0 h-full min-[600px]:h-auto flex flex-col justify-start min-[600px]:justify-center gap-2 pt-0.5 min-[600px]:pt-0">
+            <!-- Red / Blue Toggle Bars (시안처럼 얇고 날렵한 가로 알약형) -->
+            <div class="shrink-0 flex items-center justify-center gap-4">
+              <button id="viewPhotoBtn" type="button" title="애니/촬영 이미지 보기" class="pill-red w-14 min-[600px]:w-16 h-2.5 min-[600px]:h-3 rounded-full active:scale-95 transition" aria-label="공식 이미지 / 촬영 사진 보기"></button>
+              <button id="viewPixelBtn" type="button" title="도트(픽셀) 이미지 보기" class="pill-blue w-14 min-[600px]:w-16 h-2.5 min-[600px]:h-3 rounded-full active:scale-95 transition" aria-label="도트 픽셀 이미지 보기"></button>
             </div>
 
-            <!-- Compact Pokemon Card (Folded ONLY — bigger & roomier like mockup) -->
-            <div class="folded-only dex-screen flex-1 max-h-[215px] min-h-[152px] rounded-xl p-3 flex-col justify-between gap-2 text-white overflow-hidden">
+            <!-- Compact Pokemon Card (Folded ONLY — matches mockup height & density) -->
+            <div class="folded-only dex-screen flex-1 min-h-0 max-h-[210px] rounded-xl p-2.5 flex-col justify-between gap-1.5 text-white overflow-hidden">
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-16 h-16 rounded-xl bg-[#07161c] border border-[#2d6978] flex items-center justify-center shrink-0 p-1 overflow-hidden shadow-inner">
                   <img id="foldSprite" src="" alt="포켓몬" class="w-full h-full object-contain" />
