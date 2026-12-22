@@ -479,10 +479,10 @@
           <!-- Left cluster: Black shutter (+ Mini green LCD on folded ONLY) -->
           <div class="flex flex-col items-center justify-center gap-3 shrink-0 min-[600px]:self-center">
             <button id="shutterBtn" type="button" aria-label="촬영 및 인식" class="black-round-btn w-12 h-12 min-[600px]:w-[66px] min-[600px]:h-[66px] rounded-full active:scale-90 transition"></button>
-            <div id="miniLcd" class="folded-only mini-lcd w-[74px] h-11 rounded-lg flex-col items-center justify-center leading-tight px-1">
+            <button id="miniLcd" type="button" title="터치해서 포켓몬 검색" aria-label="포켓몬 검색 열기" class="folded-only mini-lcd w-[74px] h-11 rounded-lg flex-col items-center justify-center leading-tight px-1 active:scale-95 transition cursor-pointer">
               <span id="miniLcdTop" class="text-[9px] font-bold opacity-80">READY</span>
               <span id="miniLcdNum" class="text-xs font-black tracking-tight">#----</span>
-            </div>
+            </button>
           </div>
 
           <!-- Center cluster: Red/Blue toggle bars + Folded card / Unfolded BIG green scan button -->
@@ -672,6 +672,25 @@
     </main>
   </div>
 
+  <!-- Folded Search Modal (초록 LCD 터치 시 열림: 검색 + 최근 5칸 + ↺ 대기) -->
+  <div id="dexSearchModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="dex-screen rounded-3xl w-full max-w-sm p-5 shadow-2xl flex flex-col gap-3 text-white">
+      <div class="flex items-center justify-between">
+        <h3 class="font-pokedex text-xl text-[#d7f7ed]">포켓몬 빠른 검색</h3>
+        <button id="modalResetDexBtn" type="button" class="bg-[#3a1614] border border-[#7d241f] hover:bg-[#521e1b] px-3 py-1 rounded-lg text-amber-200 text-xs font-bold active:scale-95 transition">↺ 대기</button>
+      </div>
+      <form id="modalSearchForm" class="flex items-center gap-2">
+        <input id="modalSearchInput" type="text" placeholder="번호(25) · 한글(신뇽) · 영문(pikachu)" class="flex-1 min-w-0 bg-[#051217] border border-[#2a6274] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
+        <button type="submit" class="dex-top-btn shrink-0 px-4 py-2.5 rounded-xl text-white text-sm font-bold active:scale-95 transition">이동</button>
+      </form>
+      <div class="flex flex-col gap-1.5 pt-1">
+        <span class="text-[11px] font-bold text-sky-200/80">최근 스캔</span>
+        <div id="modalRecentSlots" class="grid grid-cols-5 gap-2"></div>
+      </div>
+      <button id="closeSearchModalBtn" type="button" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-cyan-800/50 text-slate-200 text-sm font-semibold active:scale-95 transition mt-1">닫기</button>
+    </div>
+  </div>
+
   <!-- API Key Modal -->
   <div id="apiModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl flex flex-col gap-3">
@@ -739,9 +758,16 @@
     const statusText = document.getElementById("statusText");
     const apiBadge = document.getElementById("apiBadge");
 
+    const miniLcd = document.getElementById("miniLcd");
     const miniLcdTop = document.getElementById("miniLcdTop");
     const miniLcdNum = document.getElementById("miniLcdNum");
     const unfoldedLcdNum = document.getElementById("unfoldedLcdNum");
+    const dexSearchModal = document.getElementById("dexSearchModal");
+    const modalSearchForm = document.getElementById("modalSearchForm");
+    const modalSearchInput = document.getElementById("modalSearchInput");
+    const modalRecentSlots = document.getElementById("modalRecentSlots");
+    const modalResetDexBtn = document.getElementById("modalResetDexBtn");
+    const closeSearchModalBtn = document.getElementById("closeSearchModalBtn");
 
     const viewPhotoBtn = document.getElementById("viewPhotoBtn");
     const viewPixelBtn = document.getElementById("viewPixelBtn");
@@ -1100,16 +1126,16 @@
       try { localStorage.setItem(RECENT_KEY, JSON.stringify(next)); } catch {}
       renderRecentSlots();
     }
-    function renderRecentSlots() {
-      if (!recentSlots) return;
+    function renderRecentInto(container, slotHeightClass, onPick) {
+      if (!container) return;
       const list = getRecentList();
-      recentSlots.innerHTML = "";
+      container.innerHTML = "";
       for (let i = 0; i < 5; i++) {
         const item = list[i];
         const btn = document.createElement("button");
         btn.type = "button";
         if (item) {
-          btn.className = "h-16 rounded-xl bg-[#081920] border border-[#2d6978] flex items-center justify-center p-1 overflow-hidden active:scale-95 transition";
+          btn.className = `${slotHeightClass} rounded-xl bg-[#081920] border border-[#2d6978] flex items-center justify-center p-1 overflow-hidden active:scale-95 transition`;
           btn.title = `#${padDex(item.id)} ${item.koName}`;
           const img = document.createElement("img");
           img.alt = item.koName;
@@ -1121,13 +1147,18 @@
             currentDexId = item.id;
             setMiniLcd("LOAD..", item.id);
             loadPokemonByIdOrName(item.id, "", true);
+            if (onPick) onPick();
           });
         } else {
-          btn.className = "h-16 rounded-xl bg-[#081920]/45 border border-dashed border-red-950/50 flex items-center justify-center text-xs text-red-200/45 font-mono pointer-events-none";
+          btn.className = `${slotHeightClass} rounded-xl bg-[#081920]/45 border border-dashed border-red-950/50 flex items-center justify-center text-xs text-red-200/45 font-mono pointer-events-none`;
           btn.textContent = "--";
         }
-        recentSlots.appendChild(btn);
+        container.appendChild(btn);
       }
+    }
+    function renderRecentSlots() {
+      renderRecentInto(recentSlots, "h-16");
+      renderRecentInto(modalRecentSlots, "h-12", closeSearchModal);
     }
 
     function syncPillActiveUI() {
@@ -1414,56 +1445,95 @@
     dpadUp.addEventListener("click", () => cyclePokemonForm(-1));
     dpadDown.addEventListener("click", () => cyclePokemonForm(1));
 
-    // 빠른 검색창 (#25, 25, pikachu, 또는 캐시/최근 저장된 한글명)
+    // 공통 검색 실행 함수 (펼침 검색창 & 접힘 팝업 공유)
+    function runDexSearch(rawInput) {
+      const raw = (rawInput || "").trim();
+      if (!raw) return;
+      const cleaned = raw.replace(/^#/, "").trim();
+      let target = cleaned.toLowerCase();
+
+      if (/^\d+$/.test(cleaned)) {
+        const n = Math.min(MAX_DEX_ID, Math.max(1, Number(cleaned)));
+        target = n;
+      } else {
+        if (koNameToId[cleaned]) {
+          target = koNameToId[cleaned];
+        } else {
+          const partialKey = Object.keys(koNameToId).find(k => k.includes(cleaned));
+          const cache = getPokeCache();
+          const matchCached = Object.values(cache).find(v => v && v.koName === cleaned);
+          const matchRecent = getRecentList().find(v => v && v.koName === cleaned);
+          if (matchCached) target = matchCached.id;
+          else if (matchRecent) target = matchRecent.id;
+          else if (partialKey) target = koNameToId[partialKey];
+        }
+      }
+
+      currentDexId = typeof target === "number" ? target : currentDexId;
+      setMiniLcd("LOAD..");
+      statusText.textContent = `${raw} 검색 중...`;
+      loadPokemonByIdOrName(target, "", true);
+    }
+
+    function performDexReset() {
+      stopCamera();
+      hasCapturedPhoto = false;
+      previewImage.src = "";
+      previewImage.classList.add("hidden");
+      placeholderUI.classList.remove("hidden");
+      currentForms = [];
+      currentFormIdx = 0;
+      renderStandbyState();
+    }
+
+    function openSearchModal() {
+      if (!dexSearchModal) return;
+      renderRecentSlots();
+      dexSearchModal.classList.remove("hidden");
+      dexSearchModal.classList.add("flex");
+      setTimeout(() => modalSearchInput?.focus(), 60);
+    }
+    function closeSearchModal() {
+      if (!dexSearchModal) return;
+      dexSearchModal.classList.add("hidden");
+      dexSearchModal.classList.remove("flex");
+    }
+
+    if (miniLcd) miniLcd.addEventListener("click", openSearchModal);
+    if (closeSearchModalBtn) closeSearchModalBtn.addEventListener("click", closeSearchModal);
+    if (dexSearchModal) {
+      dexSearchModal.addEventListener("click", (e) => {
+        if (e.target === dexSearchModal) closeSearchModal();
+      });
+    }
+    if (modalSearchForm) {
+      modalSearchForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        runDexSearch(modalSearchInput.value);
+        modalSearchInput.value = "";
+        modalSearchInput.blur();
+        closeSearchModal();
+      });
+    }
+    if (modalResetDexBtn) {
+      modalResetDexBtn.addEventListener("click", () => {
+        performDexReset();
+        closeSearchModal();
+      });
+    }
+
+    // 빠른 검색창 (#25, 25, pikachu, 또는 전체 한글명)
     if (dexSearchForm) {
       dexSearchForm.addEventListener("submit", (e) => {
         e.preventDefault();
-        const raw = (dexSearchInput.value || "").trim();
-        if (!raw) return;
-        const cleaned = raw.replace(/^#/, "").trim();
-        let target = cleaned.toLowerCase();
-
-        if (/^\d+$/.test(cleaned)) {
-          const n = Math.min(MAX_DEX_ID, Math.max(1, Number(cleaned)));
-          target = n;
-        } else {
-          // 1) 전체 1~1025 한글 이름 사전 (ko-names.json) 즉시 매칭!
-          if (koNameToId[cleaned]) {
-            target = koNameToId[cleaned];
-          } else {
-            // 2) 부분 한글명 또는 캐시/최근 목록 매칭
-            const partialKey = Object.keys(koNameToId).find(k => k.includes(cleaned));
-            const cache = getPokeCache();
-            const matchCached = Object.values(cache).find(v => v && v.koName === cleaned);
-            const matchRecent = getRecentList().find(v => v && v.koName === cleaned);
-            if (matchCached) target = matchCached.id;
-            else if (matchRecent) target = matchRecent.id;
-            else if (partialKey) target = koNameToId[partialKey];
-          }
-        }
-
-        currentDexId = typeof target === "number" ? target : currentDexId;
-        setMiniLcd("LOAD..");
-        statusText.textContent = `${raw} 검색 중...`;
-        loadPokemonByIdOrName(target, "", true);
+        runDexSearch(dexSearchInput.value);
         dexSearchInput.value = "";
         dexSearchInput.blur();
       });
     }
 
     // 도감 리셋 버튼 (↺ 대기)
-    if (resetDexBtn) {
-      resetDexBtn.addEventListener("click", () => {
-        stopCamera();
-        hasCapturedPhoto = false;
-        previewImage.src = "";
-        previewImage.classList.add("hidden");
-        placeholderUI.classList.remove("hidden");
-        currentForms = [];
-        currentFormIdx = 0;
-        renderStandbyState();
-      });
-    }
+    if (resetDexBtn) resetDexBtn.addEventListener("click", performDexReset);
 
     // 갤러리 사진 선택
     fileInput.addEventListener("change", (e) => {
