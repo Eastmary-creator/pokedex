@@ -718,9 +718,9 @@
               <span class="absolute bottom-0.5 right-1 text-[9px] font-bold text-sky-200/55 pointer-events-none">뒤</span>
             </div>
 
-            <div class="min-w-0 flex flex-col justify-between gap-1.5 bg-black/25 border border-cyan-900/45 rounded-xl px-2.5 py-2">
+            <div class="min-w-0 flex flex-col justify-start gap-2 bg-black/25 border border-cyan-900/45 rounded-xl px-2.5 py-2.5">
               <div id="pokeTypes" class="flex flex-wrap gap-1.5"></div>
-              <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px]">
+              <div class="grid grid-cols-2 gap-x-2 gap-y-1.5 text-[11px]">
                 <div class="flex gap-1.5 min-w-0">
                   <span class="text-sky-200/70 shrink-0">키</span>
                   <span id="pokeHeight" class="font-bold text-white truncate">0.4 m</span>
@@ -814,9 +814,15 @@
     <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl flex flex-col gap-3">
       <h3 class="font-pokedex text-xl text-slate-900">Gemini API 키 설정</h3>
       <p class="text-xs text-slate-500 leading-relaxed">
-        Google AI Studio에서 발급받은 API 키를 입력하세요. 키는 현재 기기의 브라우저 저장소(localStorage)에만 안전하게 저장됩니다.
+        Google AI Studio에서 무료 API 키를 복사한 뒤 아래 <b>붙여넣기</b>를 눌러 주세요. 키는 현재 기기에만 안전하게 저장됩니다.
       </p>
-      <input id="apiKeyInput" type="password" placeholder="AIza..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+      <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 text-xs font-bold text-center hover:bg-sky-100 active:scale-95 transition">
+        🔑 Google AI Studio 바로 열기 (무료 키 발급)
+      </a>
+      <div class="flex items-center gap-2">
+        <input id="apiKeyInput" type="password" placeholder="AIza..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+        <button id="pasteApiKeyBtn" type="button" class="shrink-0 px-3 py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold active:scale-95 transition">📋 붙여넣기</button>
+      </div>
       <div class="flex items-center gap-2 pt-1">
         <button id="saveApiKeyBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white text-sm font-bold active:scale-95 transition">저장</button>
         <button id="closeApiModalBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-700 text-sm font-semibold active:scale-95 transition">닫기</button>
@@ -899,6 +905,22 @@
     const openApiModalBtn = document.getElementById("openApiModalBtn");
     const closeApiModalBtn = document.getElementById("closeApiModalBtn");
     const saveApiKeyBtn = document.getElementById("saveApiKeyBtn");
+    const pasteApiKeyBtn = document.getElementById("pasteApiKeyBtn");
+    if (pasteApiKeyBtn) {
+      pasteApiKeyBtn.addEventListener("click", async () => {
+        try {
+          const text = (await navigator.clipboard.readText() || "").trim();
+          if (text) {
+            apiKeyInput.value = text;
+            pasteApiKeyBtn.textContent = "✓ 완료";
+            setTimeout(() => { pasteApiKeyBtn.textContent = "📋 붙여넣기"; }, 1200);
+          }
+        } catch {
+          apiKeyInput.focus();
+          alert("브라우저 권한상 자동 읽기가 막혔습니다. 입력칸을 길게 눌러 붙여넣기 해 주세요.");
+        }
+      });
+    }
     const apiModal = document.getElementById("apiModal");
     const apiKeyInput = document.getElementById("apiKeyInput");
 
