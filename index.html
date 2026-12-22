@@ -135,10 +135,10 @@
     }
     @media (min-width: 600px) {
       .visor-wrap {
-        padding-bottom: 6px;
-        border-bottom: 2px solid rgba(143, 29, 24, 0.7);
+        padding-bottom: 14px;
+        border-bottom: none;
       }
-      .visor-svg { display: none; }
+      .visor-svg { display: block; }
     }
 
     /* 접은 화면 4구역 정확한 세로 비율 (시안 1:1 매칭, 중간 빈 여백 제거) */
@@ -355,10 +355,10 @@
         <input id="fileInput" type="file" accept="image/*" class="hidden" />
       </div>
 
-      <!-- Classic stepped Pokédex visor ridge (Folded ONLY) -->
-      <svg class="visor-svg" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M 0 18 L 155 18 Q 170 18 180 10 L 195 3 L 400 3" fill="none" stroke="#7d1712" stroke-width="4" stroke-linecap="round"/>
-        <path d="M 0 21 L 157 21 Q 172 21 182 13 L 197 6 L 400 6" fill="none" stroke="rgba(255,160,150,0.35)" stroke-width="1.5"/>
+      <!-- Classic stepped Pokédex visor ridge (Folded + Unfolded!) -->
+      <svg class="visor-svg" viewBox="0 0 800 24" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M 0 19 L 175 19 Q 195 19 212 9 L 235 3 L 800 3" fill="none" stroke="#7d1712" stroke-width="4" stroke-linecap="round"/>
+        <path d="M 0 22 L 177 22 Q 197 22 214 12 L 237 6 L 800 6" fill="none" stroke="rgba(255,160,150,0.35)" stroke-width="1.5"/>
       </svg>
     </header>
 
