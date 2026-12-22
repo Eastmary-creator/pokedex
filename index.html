@@ -285,6 +285,12 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    .desc-clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
 
     /* 접은 화면 / 펼친 화면 정보 표시 전환 */
     .folded-only { display: flex; }
@@ -447,30 +453,32 @@
               <button id="viewPixelBtn" type="button" title="도트(픽셀) 이미지 보기" class="pill-blue w-14 min-[600px]:w-16 h-2.5 min-[600px]:h-3 rounded-full active:scale-95 transition" aria-label="도트 픽셀 이미지 보기"></button>
             </div>
 
-            <!-- Compact Pokemon Card (Folded ONLY — big, crisp, readable) -->
-            <div class="folded-only dex-screen flex-1 min-h-0 max-h-[240px] rounded-xl p-2.5 flex-col justify-between gap-2 text-white overflow-hidden">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-[78px] h-[78px] rounded-xl bg-[#07161c] border border-[#2d6978] flex items-center justify-center shrink-0 p-1 overflow-hidden shadow-inner">
+            <!-- Compact Pokemon Card (Folded ONLY — big portrait on left, name+types+desc on right, compact HT/WT bar on bottom) -->
+            <div class="folded-only dex-screen flex-1 min-h-0 max-h-[250px] rounded-xl p-2.5 flex-col justify-between gap-2 text-white overflow-hidden">
+              <div class="flex-1 min-h-0 flex items-stretch gap-2.5">
+                <!-- Left: HUGE square portrait box -->
+                <div class="w-[104px] min-w-[92px] rounded-xl bg-[#07161c] border border-[#2d6978] flex items-center justify-center shrink-0 p-1 overflow-hidden shadow-inner">
                   <img id="foldSprite" src="" alt="포켓몬" class="w-full h-full object-contain transition-transform duration-150" />
                 </div>
-                <div class="min-w-0 flex-1 flex flex-col justify-center gap-1.5">
+                <!-- Right: Number + Name + Types + Description -->
+                <div class="min-w-0 flex-1 flex flex-col gap-1.5 justify-center">
                   <div class="flex items-baseline gap-1.5 min-w-0">
-                    <span id="foldNumber" class="text-xs font-bold text-sky-300/90 font-mono shrink-0">#0025</span>
-                    <h2 id="foldName" class="font-pokedex text-2xl text-[#d7f7ed] truncate leading-tight">피카츄</h2>
+                    <span id="foldNumber" class="text-[11px] font-bold text-sky-300/90 font-mono shrink-0">#0025</span>
+                    <h2 id="foldName" class="font-pokedex text-2xl text-[#d7f7ed] truncate leading-none">피카츄</h2>
                   </div>
-                  <div id="foldTypes" class="flex flex-wrap gap-1.5"></div>
+                  <div id="foldTypes" class="flex flex-wrap gap-1"></div>
+                  <p id="foldDesc" class="desc-clamp-3 flex-1 min-h-0 text-[11px] text-slate-100/95 leading-snug bg-black/30 rounded-lg px-2 py-1.5 border border-cyan-900/40 overflow-hidden">
+                    딱딱한 열매도 전기로 구워서 부드럽게 만든 뒤에 먹는 지혜를 가지고 있다
+                  </p>
                 </div>
               </div>
-              <p id="foldDesc" class="desc-clamp-2 text-xs text-slate-100/95 leading-snug bg-black/30 rounded-lg px-2.5 py-2 border border-cyan-900/40">
-                딱딱한 열매도 전기로 구워서 부드럽게 만든 뒤에 먹는 지혜를 가지고 있다
-              </p>
-              <div class="grid grid-cols-2 gap-1.5 text-center">
-                <div class="bg-black/30 border border-cyan-900/40 rounded-lg py-2 px-1">
-                  <span class="text-sky-200/75 block text-[11px] leading-none mb-1">키</span>
+              <div class="shrink-0 grid grid-cols-2 gap-1.5 text-center">
+                <div class="bg-black/30 border border-cyan-900/40 rounded-lg py-1.5 px-2 flex items-center justify-center gap-2">
+                  <span class="text-sky-200/75 text-[11px]">키</span>
                   <span id="foldHeight" class="text-sm font-bold text-white leading-none">0.4 m</span>
                 </div>
-                <div class="bg-black/30 border border-cyan-900/40 rounded-lg py-2 px-1">
-                  <span class="text-sky-200/75 block text-[11px] leading-none mb-1">몸무게</span>
+                <div class="bg-black/30 border border-cyan-900/40 rounded-lg py-1.5 px-2 flex items-center justify-center gap-2">
+                  <span class="text-sky-200/75 text-[11px]">몸무게</span>
                   <span id="foldWeight" class="text-sm font-bold text-white leading-none">6.0 kg</span>
                 </div>
               </div>
