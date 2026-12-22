@@ -133,15 +133,46 @@
       height: 20px;
       pointer-events: none;
     }
+    .visor-right-line {
+      display: none;
+      position: absolute;
+      left: calc(50% - 2px);
+      right: -8px;
+      bottom: 0;
+      height: 20px;
+      pointer-events: none;
+    }
     @media (min-width: 600px) {
       .visor-wrap {
         padding-bottom: 14px;
         border-bottom: none;
+        z-index: 15;
       }
       .visor-svg {
         display: block;
         right: auto;
-        width: calc(50% + 4px);
+        width: calc(50% - 2px);
+      }
+      .visor-right-line {
+        display: block;
+      }
+      .dex-hinge {
+        position: relative;
+        z-index: 25;
+      }
+      .dex-hinge::before {
+        content: "";
+        position: absolute;
+        left: -1px;
+        right: -1px;
+        bottom: 100%;
+        height: 110px;
+        background: linear-gradient(90deg, #8b1c17 0%, #d93a31 28%, #f0685f 48%, #c93028 70%, #7d1712 100%);
+        border-left: 1px solid #6b1511;
+        border-right: 1px solid #6b1511;
+        border-top: 2px solid #5a0c0a;
+        border-radius: 6px 6px 0 0;
+        pointer-events: none;
       }
     }
 
@@ -364,6 +395,11 @@
         <path d="M 0 19 L 155 19 Q 175 19 192 9 L 215 3 L 400 3" fill="none" stroke="#7d1712" stroke-width="4" stroke-linecap="round"/>
         <path d="M 0 22 L 157 22 Q 177 22 194 12 L 217 6 L 400 6" fill="none" stroke="rgba(255,160,150,0.35)" stroke-width="1.5"/>
       </svg>
+      <!-- Continuous red divider line on the right half (Unfolded ONLY, aligns seamlessly at y=3 with visor ridge!) -->
+      <svg class="visor-right-line" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M 0 3 L 400 3" fill="none" stroke="#7d1712" stroke-width="4" stroke-linecap="round"/>
+        <path d="M 0 6 L 400 6" fill="none" stroke="rgba(255,160,150,0.35)" stroke-width="1.5"/>
+      </svg>
     </header>
 
     <!-- Body: Folded = Single column zero-scroll / Unfolded = Left | Hinge | Right -->
@@ -517,7 +553,7 @@
           <!-- Row 1: 번호·이름 빠른 검색창 + 도감 리셋 버튼 -->
           <div class="flex items-center gap-2">
             <form id="dexSearchForm" class="flex-1 min-w-0 flex items-center gap-2">
-              <input id="dexSearchInput" type="text" placeholder="번호(예: 25) 또는 영문/최근 한글명 검색" class="flex-1 min-w-0 bg-[#081920] border border-[#2a6274] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
+              <input id="dexSearchInput" type="text" placeholder="번호(25) · 한글(신뇽) · 영문(pikachu)" class="flex-1 min-w-0 bg-[#081920] border border-[#2a6274] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
               <button type="submit" class="dex-top-btn shrink-0 px-4 py-2.5 rounded-xl text-white text-sm font-bold active:scale-95 transition">이동</button>
             </form>
             <button id="resetDexBtn" type="button" title="대기 화면(#----)으로 초기화" class="shrink-0 bg-[#3a1614] border border-[#7d241f] hover:bg-[#521e1b] px-3.5 py-2.5 rounded-xl text-amber-200 text-sm font-bold active:scale-95 transition">↺ 대기</button>
@@ -638,6 +674,13 @@
     const POKE_CACHE_KEY = "gemini_pokedex_fullcache_v3";
     const RECENT_KEY = "gemini_pokedex_recent_v1";
     const MAX_DEX_ID = 1025;
+
+    // 1~1025 전체 한국어 이름 → 도감 번호 사전 (ko-names.json)
+    let koNameToId = {};
+    fetch("./ko-names.json")
+      .then(r => r.ok ? r.json() : {})
+      .then(map => { koNameToId = map || {}; })
+      .catch(() => {});
 
     // 폼 상태: [ { kind: "base" | "shiny" | "variety", label: "", slug: "", sprite, pixelSprite, types?, height?, weight?, stats? } ]
     let currentForms = [];
@@ -906,9 +949,19 @@
       }
 
       const badge = form.label ? ` ${form.label}` : "";
-      foldName.textContent = `${currentInfo.koName}${badge}`;
+      // 접힘 카드는 이름이 절대 잘리지 않게 기본 이름만 표시하고, 폼 라벨은 아래 타입 배지 옆으로 이동!
+      foldName.textContent = currentInfo.koName;
       pokeName.textContent = `${currentInfo.koName}${badge}`;
+
+      const activeTypes = form.types || currentInfo.types;
+      renderTypesInto(foldTypes, activeTypes, true);
       if (form.label) {
+        const formChip = document.createElement("span");
+        formChip.className = form.kind === "shiny"
+          ? "px-2 py-0.5 rounded-full text-[10px] font-bold leading-none bg-amber-400/20 border border-amber-300/70 text-amber-200 whitespace-nowrap"
+          : "px-2 py-0.5 rounded-full text-[10px] font-bold leading-none bg-sky-400/20 border border-sky-300/70 text-sky-100 whitespace-nowrap";
+        formChip.textContent = form.label;
+        foldTypes.appendChild(formChip);
         setMiniLcd(form.kind === "shiny" ? "SHINY" : "FORM");
       } else {
         setMiniLcd("FOUND");
@@ -1253,12 +1306,19 @@
           const n = Math.min(MAX_DEX_ID, Math.max(1, Number(cleaned)));
           target = n;
         } else {
-          // 캐시/최근 목록에서 한글명 매칭 확인
-          const cache = getPokeCache();
-          const matchCached = Object.values(cache).find(v => v && v.koName === cleaned);
-          const matchRecent = getRecentList().find(v => v && v.koName === cleaned);
-          if (matchCached) target = matchCached.id;
-          else if (matchRecent) target = matchRecent.id;
+          // 1) 전체 1~1025 한글 이름 사전 (ko-names.json) 즉시 매칭!
+          if (koNameToId[cleaned]) {
+            target = koNameToId[cleaned];
+          } else {
+            // 2) 부분 한글명 또는 캐시/최근 목록 매칭
+            const partialKey = Object.keys(koNameToId).find(k => k.includes(cleaned));
+            const cache = getPokeCache();
+            const matchCached = Object.values(cache).find(v => v && v.koName === cleaned);
+            const matchRecent = getRecentList().find(v => v && v.koName === cleaned);
+            if (matchCached) target = matchCached.id;
+            else if (matchRecent) target = matchRecent.id;
+            else if (partialKey) target = koNameToId[partialKey];
+          }
         }
 
         currentDexId = typeof target === "number" ? target : currentDexId;
