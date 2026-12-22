@@ -374,7 +374,11 @@
           <div class="relative flex-1 min-h-0 w-full bg-[#132026] rounded-xl border border-slate-700 overflow-hidden flex flex-col">
             <div class="relative flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden">
               <!-- Live Video -->
-              <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+              <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover hidden transition-transform duration-150"></video>
+              <!-- 1x / 2x Zoom Toggle Badge (카메라 켜졌을 때만 표시) -->
+              <button id="zoomToggleBtn" type="button" class="hidden absolute top-2 right-2 z-20 px-2 py-0.5 rounded-full bg-black/65 border border-white/30 text-white text-[11px] font-bold font-mono backdrop-blur-xs active:scale-95 transition">
+                2x
+              </button>
               <!-- Captured/Selected Photo -->
               <img id="previewImage" alt="스캔 미리보기" class="w-full h-full object-cover hidden" />
               <!-- Retro Pixel Sprite Mode (toggled by Red/Blue bars) -->
@@ -612,6 +616,7 @@
     const fileInput = document.getElementById("fileInput");
 
     const cameraVideo = document.getElementById("cameraVideo");
+    const zoomToggleBtn = document.getElementById("zoomToggleBtn");
     const previewImage = document.getElementById("previewImage");
     const pixelView = document.getElementById("pixelView");
     const pixelSpriteImg = document.getElementById("pixelSpriteImg");
@@ -668,6 +673,8 @@
     let stream = null;
     let isCameraActive = false;
     let isScanning = false;
+    let cameraZoom = 2; // 기본 2배 줌
+    let hasHardwareZoom = false;
     let currentDexId = 25;
     let currentInfo = null;
     let foldCardSpriteMode = "art"; // 접은 화면 하단 카드: "art"(공식 애니 그림) | "pixel"(도트)
@@ -861,18 +868,24 @@
       statusText.textContent = val ? "API 키가 저장되었습니다." : "API 키가 삭제되었습니다.";
     });
 
-    // 이미지 축소 & 압축 (320px, JPEG 0.65 -> 초고속 전송)
-    function compressImage(sourceElement, maxSize = 320, quality = 0.65) {
+    // 이미지 축소 & 압축 (320px, JPEG 0.65 -> 초고속 전송, 소프트웨어 줌 시 중앙 크롭)
+    function compressImage(sourceElement, maxSize = 320, quality = 0.65, cropZoom = 1) {
       const origW = sourceElement.videoWidth || sourceElement.naturalWidth || sourceElement.width;
       const origH = sourceElement.videoHeight || sourceElement.naturalHeight || sourceElement.height;
 
-      let targetW = origW;
-      let targetH = origH;
-      if (origW > origH && origW > maxSize) {
-        targetH = Math.round((origH * maxSize) / origW);
+      // cropZoom > 1 이면 중앙 영역만 잘라 2배 확대 효과
+      const srcW = Math.round(origW / cropZoom);
+      const srcH = Math.round(origH / cropZoom);
+      const srcX = Math.round((origW - srcW) / 2);
+      const srcY = Math.round((origH - srcH) / 2);
+
+      let targetW = srcW;
+      let targetH = srcH;
+      if (srcW > srcH && srcW > maxSize) {
+        targetH = Math.round((srcH * maxSize) / srcW);
         targetW = maxSize;
-      } else if (origH >= origW && origH > maxSize) {
-        targetW = Math.round((origW * maxSize) / origH);
+      } else if (srcH >= srcW && srcH > maxSize) {
+        targetW = Math.round((srcW * maxSize) / srcH);
         targetH = maxSize;
       }
 
@@ -880,7 +893,7 @@
       canvas.width = targetW;
       canvas.height = targetH;
       const ctx = canvas.getContext("2d");
-      ctx.drawImage(sourceElement, 0, 0, targetW, targetH);
+      ctx.drawImage(sourceElement, srcX, srcY, srcW, srcH, 0, 0, targetW, targetH);
 
       const dataUrl = canvas.toDataURL("image/jpeg", quality);
       return {
@@ -888,6 +901,35 @@
         base64: dataUrl.split(",")[1]
       };
     }
+
+    async function applyCameraZoom(level) {
+      cameraZoom = level;
+      zoomToggleBtn.textContent = `${level}x`;
+      hasHardwareZoom = false;
+
+      const track = stream?.getVideoTracks?.()[0];
+      if (track && typeof track.getCapabilities === "function") {
+        try {
+          const caps = track.getCapabilities();
+          if (caps && caps.zoom && typeof caps.zoom.max === "number") {
+            const target = Math.min(Math.max(level, caps.zoom.min || 1), caps.zoom.max);
+            await track.applyConstraints({ advanced: [{ zoom: target }] });
+            hasHardwareZoom = true;
+            cameraVideo.style.transform = "scale(1)";
+            return;
+          }
+        } catch (err) {
+          console.warn("하드웨어 줌 미지원, 디지털 크롭으로 대체:", err);
+        }
+      }
+      // 하드웨어 줌 미지원 시 CSS 프리뷰 확대 + 캡처 시 중앙 크롭으로 동일하게 2배 줌
+      cameraVideo.style.transform = `scale(${level})`;
+    }
+
+    zoomToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      applyCameraZoom(cameraZoom === 2 ? 1 : 2);
+    });
 
     async function startCamera() {
       try {
@@ -900,15 +942,17 @@
         });
         cameraVideo.srcObject = stream;
         isCameraActive = true;
+        await applyCameraZoom(cameraZoom);
         pixelView.classList.add("hidden");
         pixelView.classList.remove("flex");
         leftViewMode = "photo";
         viewPhotoBtn.classList.add("pill-active");
         viewPixelBtn.classList.remove("pill-active");
         cameraVideo.classList.remove("hidden");
+        zoomToggleBtn.classList.remove("hidden");
         previewImage.classList.add("hidden");
         placeholderUI.classList.add("hidden");
-        statusText.textContent = "카메라 준비 완료";
+        statusText.textContent = `카메라 준비 완료 (${cameraZoom}x)`;
         setMiniLcd("CAM ON");
       } catch (err) {
         console.error(err);
@@ -924,6 +968,8 @@
       }
       isCameraActive = false;
       cameraVideo.classList.add("hidden");
+      zoomToggleBtn.classList.add("hidden");
+      cameraVideo.style.transform = "scale(1)";
     }
 
     async function handleCaptureOrStart() {
@@ -932,7 +978,8 @@
         await startCamera();
         return;
       }
-      const { dataUrl, base64 } = compressImage(cameraVideo, 320, 0.65);
+      const cropZoom = hasHardwareZoom ? 1 : cameraZoom;
+      const { dataUrl, base64 } = compressImage(cameraVideo, 320, 0.65, cropZoom);
       stopCamera();
       hasCapturedPhoto = true;
       previewImage.src = dataUrl;
