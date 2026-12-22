@@ -434,24 +434,30 @@
           촬영 / AI 포켓몬 인식
         </button>
 
-        <!-- Bottom Controls Deck: Tight under scan bar, zero dead red gap -->
-        <div class="min-h-0 min-[600px]:flex-none w-[97%] mx-auto min-[600px]:w-full min-[600px]:mx-0 flex items-center justify-between gap-2.5 py-0.5 min-[600px]:py-0">
-          <!-- Left cluster: Black shutter + Mini green LCD -->
-          <div class="flex flex-col items-center justify-center gap-3 shrink-0">
-            <button id="shutterBtn" type="button" aria-label="촬영 및 인식" class="black-round-btn w-12 h-12 min-[600px]:w-11 min-[600px]:h-11 rounded-full active:scale-90 transition"></button>
-            <div id="miniLcd" class="mini-lcd w-[74px] min-[600px]:w-[82px] h-11 min-[600px]:h-10 rounded-lg flex flex-col items-center justify-center leading-tight px-1">
+        <!-- Bottom Controls Deck: Matches original Pokédex reference (29589) -->
+        <div class="min-h-0 min-[600px]:flex-none w-[97%] mx-auto min-[600px]:w-full min-[600px]:mx-0 flex items-center justify-between gap-2.5 min-[600px]:gap-3 py-0.5 min-[600px]:pt-2 min-[600px]:pb-1">
+          <!-- Left cluster: Black shutter (+ Mini green LCD on folded ONLY) -->
+          <div class="flex flex-col items-center justify-center gap-3 shrink-0 min-[600px]:self-start min-[600px]:pt-1">
+            <button id="shutterBtn" type="button" aria-label="촬영 및 인식" class="black-round-btn w-12 h-12 min-[600px]:w-14 min-[600px]:h-14 rounded-full active:scale-90 transition"></button>
+            <div id="miniLcd" class="folded-only mini-lcd w-[74px] h-11 rounded-lg flex-col items-center justify-center leading-tight px-1">
               <span id="miniLcdTop" class="text-[9px] font-bold opacity-80">READY</span>
-              <span id="miniLcdNum" class="text-xs font-black tracking-tight">#0025</span>
+              <span id="miniLcdNum" class="text-xs font-black tracking-tight">#----</span>
             </div>
           </div>
 
-          <!-- Center cluster: Red/Blue view toggle bars + Folded chunky card -->
-          <div class="flex-1 min-w-0 h-full min-[600px]:h-auto flex flex-col justify-start min-[600px]:justify-center gap-2 pt-0.5 min-[600px]:pt-0">
-            <!-- Red / Blue Toggle Bars (시안처럼 얇고 날렵한 가로 알약형) -->
-            <div class="shrink-0 flex items-center justify-center gap-4">
-              <button id="viewPhotoBtn" type="button" title="애니/촬영 이미지 보기" class="pill-red w-14 min-[600px]:w-16 h-2.5 min-[600px]:h-3 rounded-full active:scale-95 transition" aria-label="공식 이미지 / 촬영 사진 보기"></button>
-              <button id="viewPixelBtn" type="button" title="도트(픽셀) 이미지 보기" class="pill-blue w-14 min-[600px]:w-16 h-2.5 min-[600px]:h-3 rounded-full active:scale-95 transition" aria-label="도트 픽셀 이미지 보기"></button>
+          <!-- Center cluster: Red/Blue toggle bars + Folded card / Unfolded BIG green scan button -->
+          <div class="flex-1 min-w-0 h-full min-[600px]:h-auto flex flex-col justify-start min-[600px]:justify-center gap-2 min-[600px]:gap-2.5 pt-0.5 min-[600px]:pt-0">
+            <!-- Red / Blue Toggle Bars (얇고 날렵한 가로 알약형) -->
+            <div class="shrink-0 flex items-center justify-center gap-4 min-[600px]:gap-6">
+              <button id="viewPhotoBtn" type="button" title="공식 이미지 보기" class="pill-red w-14 min-[600px]:w-20 h-2.5 min-[600px]:h-3 rounded-full active:scale-95 transition" aria-label="공식 이미지 보기"></button>
+              <button id="viewPixelBtn" type="button" title="도트(픽셀) 이미지 보기" class="pill-blue w-14 min-[600px]:w-20 h-2.5 min-[600px]:h-3 rounded-full active:scale-95 transition" aria-label="도트 픽셀 이미지 보기"></button>
             </div>
+
+            <!-- Unfolded ONLY: Classic BIG green LCD as the main 촬영 / AI 포켓몬 인식 button -->
+            <button id="captureBtnUnfolded" type="button" class="unfolded-only mini-lcd w-full max-w-[230px] mx-auto h-[68px] rounded-xl flex-col items-center justify-center gap-0.5 active:scale-[0.97] transition shadow-md cursor-pointer border-2 border-[#233a1a]">
+              <span class="font-pokedex text-lg text-[#10200b] tracking-tight leading-none">촬영 / AI 포켓몬 인식</span>
+              <span id="unfoldedLcdNum" class="text-[11px] font-black font-mono text-[#1f3d16] opacity-85">READY · #----</span>
+            </button>
 
             <!-- Compact Pokemon Card (Folded ONLY — big portrait on left, name+types+desc on right, compact HT/WT bar on bottom) -->
             <div class="folded-only dex-screen flex-1 min-h-0 max-h-[250px] rounded-xl p-2.5 flex-col justify-between gap-2 text-white overflow-hidden">
@@ -486,26 +492,21 @@
           </div>
 
           <!-- Right cluster: Working D-Pad (◀ / ▶ for Prev / Next Pokemon) -->
-          <div class="shrink-0 relative w-[84px] h-[84px] flex items-center justify-center">
+          <div class="shrink-0 relative w-[84px] h-[84px] min-[600px]:w-[100px] min-[600px]:h-[100px] flex items-center justify-center">
             <!-- Vertical arm -->
-            <div class="dpad-arm absolute w-[26px] h-[72px] min-[600px]:w-[28px] min-[600px]:h-[80px] rounded-md flex flex-col justify-between overflow-hidden">
-              <button id="dpadUp" type="button" aria-label="위로" class="dpad-btn h-6 w-full">▲</button>
-              <button id="dpadDown" type="button" aria-label="아래로" class="dpad-btn h-6 w-full">▼</button>
+            <div class="dpad-arm absolute w-[26px] h-[72px] min-[600px]:w-[32px] min-[600px]:h-[92px] rounded-md flex flex-col justify-between overflow-hidden">
+              <button id="dpadUp" type="button" aria-label="위로" class="dpad-btn h-6 min-[600px]:h-7 w-full">▲</button>
+              <button id="dpadDown" type="button" aria-label="아래로" class="dpad-btn h-6 min-[600px]:h-7 w-full">▼</button>
             </div>
             <!-- Horizontal arm -->
-            <div class="dpad-arm absolute h-[26px] w-[72px] min-[600px]:h-[28px] min-[600px]:w-[80px] rounded-md flex items-center justify-between overflow-hidden">
-              <button id="dpadLeft" type="button" aria-label="이전 포켓몬" class="dpad-btn w-6 h-full">◀</button>
-              <button id="dpadRight" type="button" aria-label="다음 포켓몬" class="dpad-btn w-6 h-full">▶</button>
+            <div class="dpad-arm absolute h-[26px] w-[72px] min-[600px]:h-[32px] min-[600px]:w-[92px] rounded-md flex items-center justify-between overflow-hidden">
+              <button id="dpadLeft" type="button" aria-label="이전 포켓몬" class="dpad-btn w-6 min-[600px]:w-7 h-full">◀</button>
+              <button id="dpadRight" type="button" aria-label="다음 포켓몬" class="dpad-btn w-6 min-[600px]:w-7 h-full">▶</button>
             </div>
             <!-- Center dimple -->
             <div class="relative z-10 w-4 h-4 rounded-full bg-[#242629] border border-[#141517] shadow-inner pointer-events-none"></div>
           </div>
         </div>
-
-        <!-- Main Scan Bar Button (Unfolded position: bottom of left page) -->
-        <button id="captureBtnUnfolded" type="button" class="unfolded-only shrink-0 w-full py-2.5 rounded-xl scan-action-btn font-pokedex text-lg items-center justify-center active:scale-[0.98] transition">
-          촬영 / AI 포켓몬 인식
-        </button>
       </section>
 
       <!-- ================= CENTER HINGE (Unfolded ONLY) ================= -->
@@ -638,6 +639,7 @@
 
     const miniLcdTop = document.getElementById("miniLcdTop");
     const miniLcdNum = document.getElementById("miniLcdNum");
+    const unfoldedLcdNum = document.getElementById("unfoldedLcdNum");
 
     const viewPhotoBtn = document.getElementById("viewPhotoBtn");
     const viewPixelBtn = document.getElementById("viewPixelBtn");
@@ -755,29 +757,33 @@
     function setMiniLcd(topText, dexId) {
       if (topText) miniLcdTop.textContent = topText;
       if (typeof dexId === "number") miniLcdNum.textContent = `#${padDex(dexId)}`;
+      if (unfoldedLcdNum) {
+        const label = topText || miniLcdTop.textContent || "READY";
+        const num = typeof dexId === "number" ? `#${padDex(dexId)}` : (miniLcdNum.textContent || "#----");
+        unfoldedLcdNum.textContent = `${label} · ${num}`;
+      }
     }
 
+    // 접힘 카드 & 펼침 우측 도감 이미지 공통 전환 (공식 그림 ↔ 도트 scale 1.65)
     function updateFoldCardSprite() {
       if (!currentInfo) return;
-      if (foldCardSpriteMode === "pixel") {
-        foldSprite.src = currentInfo.pixelSprite || currentInfo.sprite || "";
-        foldSprite.classList.add("pixelated");
-        foldSprite.style.transform = "scale(1.65)"; // PokeAPI 도트 투명 여백 제거
-      } else {
-        foldSprite.src = currentInfo.sprite || currentInfo.pixelSprite || "";
-        foldSprite.classList.remove("pixelated");
-        foldSprite.style.transform = "scale(1.06)";
-      }
+      const isPixel = foldCardSpriteMode === "pixel";
+      const src = isPixel
+        ? (currentInfo.pixelSprite || currentInfo.sprite || "")
+        : (currentInfo.sprite || currentInfo.pixelSprite || "");
+      const scaleVal = isPixel ? "scale(1.65)" : "scale(1.06)";
+
+      [foldSprite, pokeSprite].forEach(img => {
+        if (!img) return;
+        img.src = src;
+        img.classList.toggle("pixelated", isPixel);
+        img.style.transform = scaleVal;
+      });
     }
 
     function syncPillActiveUI() {
-      if (isFoldedScreen()) {
-        viewPhotoBtn.classList.toggle("pill-active", foldCardSpriteMode === "art");
-        viewPixelBtn.classList.toggle("pill-active", foldCardSpriteMode === "pixel");
-      } else {
-        viewPhotoBtn.classList.toggle("pill-active", leftViewMode === "photo");
-        viewPixelBtn.classList.toggle("pill-active", leftViewMode === "pixel");
-      }
+      viewPhotoBtn.classList.toggle("pill-active", foldCardSpriteMode === "art");
+      viewPixelBtn.classList.toggle("pill-active", foldCardSpriteMode === "pixel");
     }
 
     function restoreLeftCameraOrPhoto() {
@@ -796,36 +802,18 @@
       }
     }
 
-    // 빨강/파랑 막대 버튼 동작:
-    // - 접은 상태(<600px): 위쪽 캠 화면은 유지하고 아래쪽 카드의 그림만 '공식 애니 그림 ↔ 도트' 전환
-    // - 펼친 상태(≥600px): 왼쪽 흰색 베젤 창을 '촬영 사진 ↔ 도트 화면' 전환
+    // 빨강/파랑 막대 버튼 동작 (접힘·펼침 통일!):
+    // 왼쪽 카메라/촬영 화면은 그대로 유지하고,
+    // 접힘(아래 카드 그림) & 펼침(오른쪽 정보창 그림)을 '공식 이미지 ↔ 도트 그림' 전환
     function applyModeToggle(targetMode) {
-      if (isFoldedScreen()) {
-        foldCardSpriteMode = targetMode === "pixel" ? "pixel" : "art";
-        updateFoldCardSprite();
-        restoreLeftCameraOrPhoto();
-        syncPillActiveUI();
-        if (currentInfo) {
-          statusText.textContent = foldCardSpriteMode === "pixel"
-            ? `${currentInfo.koName} 도트 그림`
-            : `${currentInfo.koName} 공식 이미지`;
-        }
-      } else {
-        leftViewMode = targetMode === "pixel" ? "pixel" : "photo";
-        if (leftViewMode === "pixel") {
-          stopCamera();
-          previewImage.classList.add("hidden");
-          placeholderUI.classList.add("hidden");
-          pixelView.classList.remove("hidden");
-          pixelView.classList.add("flex");
-          if (currentInfo) {
-            updatePixelScreen(currentInfo);
-            statusText.textContent = `${currentInfo.koName} 도트 화면`;
-          }
-        } else {
-          restoreLeftCameraOrPhoto();
-        }
-        syncPillActiveUI();
+      foldCardSpriteMode = targetMode === "pixel" ? "pixel" : "art";
+      updateFoldCardSprite();
+      restoreLeftCameraOrPhoto();
+      syncPillActiveUI();
+      if (currentInfo) {
+        statusText.textContent = foldCardSpriteMode === "pixel"
+          ? `${currentInfo.koName} 도트 그림`
+          : `${currentInfo.koName} 공식 이미지`;
       }
     }
 
@@ -1395,7 +1383,7 @@
       pokeHeight.textContent = `${(info.height / 10).toFixed(1)} m`;
       pokeWeight.textContent = `${(info.weight / 10).toFixed(1)} kg`;
       pokeDesc.textContent = info.koFlavor;
-      pokeSprite.src = info.sprite || info.pixelSprite || "";
+      updateFoldCardSprite();
       renderTypesInto(pokeTypes, info.types, false);
       renderStats(info.stats || []);
 
@@ -1565,6 +1553,7 @@
       currentInfo = null;
       setMiniLcd("READY");
       miniLcdNum.textContent = "#----";
+      if (unfoldedLcdNum) unfoldedLcdNum.textContent = "READY · #----";
 
       // 물음표/포켓볼 실루엣 SVG (깨진 이미지 아이콘 방지)
       const standbySvg = "data:image/svg+xml;utf8," + encodeURIComponent(
@@ -1601,6 +1590,8 @@
       pokeMoves.innerHTML = '<span class="text-xs text-slate-400">스캔 후 표시됩니다</span>';
       pokeDesc.textContent = "파란 CAM 버튼이나 촬영 버튼을 눌러 포켓몬을 스캔하세요. (십자패드 ◀ / ▶ 로 1번부터 도감 탐색)";
       pokeSprite.src = standbySvg;
+      pokeSprite.classList.remove("pixelated");
+      pokeSprite.style.transform = "scale(0.82)";
 
       statusText.textContent = "스캔 대기 중";
     }
