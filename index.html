@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>포켓몬 도감 - 갤럭시 Z 폴드8 (AI)</title>
+
+  <!-- PWA & Fullscreen Meta Tags -->
+  <meta name="theme-color" content="#d83a31" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="포켓몬 도감" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;700;900&display=swap');
+
+    html, body {
+      height: 100dvh;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background-color: #d83a31;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: linear-gradient(165deg, #e0463c 0%, #cf352c 55%, #b92821 100%);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .safe-shell {
+      padding-top: max(0.45rem, env(safe-area-inset-top));
+      padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+      padding-left: max(0.5rem, env(safe-area-inset-left));
+      padding-right: max(0.5rem, env(safe-area-inset-right));
+    }
+
+    @media (min-width: 600px) {
+      .safe-shell {
+        padding-top: max(0.65rem, env(safe-area-inset-top));
+        padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+        padding-left: max(0.75rem, env(safe-area-inset-left));
+        padding-right: max(0.75rem, env(safe-area-inset-right));
+      }
+    }
+
+    .font-pokedex {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+    }
+
+    /* 레트로 도감 본체 질감 & 외곽선 */
+    .pokedex-frame {
+      border: 2px solid #8f1d18;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -3px 8px rgba(70, 8, 6, 0.35);
+    }
+
+    /* 파란 유리 구슬(CAM 버튼) */
+    .cam-orb {
+      position: relative;
+      background: radial-gradient(circle at 32% 28%, #dff4ff 0%, #7cc8ff 18%, #2993e8 48%, #0f56a3 80%, #093263 100%);
+      border: 3px solid #e5e7eb;
+      box-shadow:
+        0 0 0 2px #5f1814,
+        inset 0 -4px 8px rgba(4, 24, 52, 0.55),
+        0 4px 10px rgba(0, 0, 0, 0.35);
+    }
+    .cam-orb::before {
+      content: "";
+      position: absolute;
+      top: 14%;
+      left: 18%;
+      width: 30%;
+      height: 20%;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.72);
+      transform: rotate(-28deg);
+      pointer-events: none;
+    }
+    .cam-orb span {
+      position: relative;
+      z-index: 1;
+      text-shadow: 0 1px 3px rgba(0, 20, 50, 0.85);
+    }
+
+    /* 상단 신호등 LED */
+    .led-dot {
+      box-shadow:
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.65),
+        0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+    .led-red {
+      background: radial-gradient(circle at 35% 30%, #ff9d96 0%, #ef4444 45%, #8b1111 100%);
+    }
+    .led-yellow {
+      background: radial-gradient(circle at 35% 30%, #fff4a3 0%, #facc15 48%, #9a6c00 100%);
+    }
+    .led-green {
+      background: radial-gradient(circle at 35% 30%, #b5ffcf 0%, #22c55e 48%, #106b30 100%);
+    }
+
+    /* 상단 붉은 버튼 (API 키 / 사진 선택) */
+    .dex-top-btn {
+      background: linear-gradient(180deg, #b82923 0%, #8e1c18 100%);
+      border: 1.5px solid #59110e;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    /* 흰색 카메라 베젤 화면 */
+    .white-bezel {
+      background: linear-gradient(180deg, #f3f4f6 0%, #dfe3e8 100%);
+      border: 2px solid #8a8f98;
+      box-shadow:
+        inset 0 2px 2px rgba(255, 255, 255, 0.8),
+        0 4px 10px rgba(0, 0, 0, 0.28);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+    }
+
+    /* 검정 셔터 버튼 */
+    .black-round-btn {
+      background: radial-gradient(circle at 35% 28%, #5b6168 0%, #2e3237 55%, #16181b 100%);
+      border: 2px solid #101214;
+      box-shadow:
+        inset 0 2px 2px rgba(255, 255, 255, 0.2),
+        0 3px 6px rgba(0, 0, 0, 0.42);
+    }
+
+    /* 빨강 / 파랑 막대 버튼 (도트 픽셀 전환) */
+    .pill-red {
+      background: linear-gradient(180deg, #ef534a 0%, #b92620 100%);
+      border: 1.5px solid #5e1310;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 3px rgba(0, 0, 0, 0.3);
+    }
+    .pill-blue {
+      background: linear-gradient(180deg, #4ba3f5 0%, #1c6ec4 100%);
+      border: 1.5px solid #0e3766;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 3px rgba(0, 0, 0, 0.3);
+    }
+    .pill-active {
+      outline: 2px solid #fde047;
+      outline-offset: 1px;
+    }
+
+    /* 왼쪽 하단 초록 미니 LCD */
+    .mini-lcd {
+      background: linear-gradient(180deg, #74b97c 0%, #52995b 100%);
+      border: 2px solid #234729;
+      box-shadow: inset 0 2px 5px rgba(14, 38, 18, 0.55);
+      color: #102a14;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* 어두운 청록색 도감 정보 스크린 */
+    .dex-screen {
+      background:
+        radial-gradient(circle at 80% 15%, rgba(44, 140, 153, 0.22) 0%, transparent 45%),
+        linear-gradient(180deg, #0c2630 0%, #091d25 60%, #06151b 100%);
+      border: 2px solid #1e4b59;
+      box-shadow:
+        inset 0 0 18px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(125, 211, 252, 0.18),
+        0 4px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    /* 촬영 / AI 포켓몬 인식 바 버튼 */
+    .scan-action-btn {
+      background: linear-gradient(180deg, #3c3a39 0%, #242322 100%);
+      border: 2px solid #141313;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 3px 6px rgba(0, 0, 0, 0.35);
+      color: #f4d28b;
+    }
+
+    /* 가운데 세로 힌지 (펼쳤을 때만 표시) */
+    .dex-hinge {
+      background: linear-gradient(90deg, #8b1c17 0%, #d93a31 28%, #f0685f 48%, #c93028 70%, #7d1712 100%);
+      border-left: 1px solid #6b1511;
+      border-right: 1px solid #6b1511;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.32);
+    }
+    .hinge-ring {
+      border-top: 2px solid rgba(90, 12, 10, 0.65);
+      border-bottom: 1px solid rgba(255, 190, 180, 0.35);
+    }
+
+    /* 검정 십자패드 (D-Pad) */
+    .dpad-arm {
+      background: linear-gradient(180deg, #4b4f54 0%, #282a2d 100%);
+      border: 1.5px solid #111214;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 3px 5px rgba(0, 0, 0, 0.38);
+    }
+    .dpad-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #16181a;
+      font-size: 10px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .dpad-btn:active {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fde047;
+    }
+
+    /* 픽셀 도트 선명하게 */
+    .pixelated {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* 스크롤바 최소화 (펼친 화면 오른쪽 내부용) */
+    .dex-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .dex-scroll::-webkit-scrollbar-thumb {
+      background: rgba(125, 211, 252, 0.3);
+      border-radius: 9999px;
+    }
+
+    #scanOverlay {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+    #scanOverlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .desc-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* 접은 화면 / 펼친 화면 정보 표시 전환 */
+    .folded-only { display: flex; }
+    .unfolded-only { display: none; }
+    @media (min-width: 600px) {
+      .folded-only { display: none !important; }
+      .unfolded-only { display: flex !important; }
+    }
+
+    /* 펼친 화면 3단(좌 페이지 / 힌지 / 우 페이지) */
+    .book-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    @media (min-width: 600px) {
+      .book-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr);
+        gap: 0;
+        align-items: stretch;
+      }
+    }
+
+    /* 종족값 세그먼트 */
+    .stat-seg-on {
+      background: linear-gradient(180deg, #fde68a 0%, #eab308 100%);
+      box-shadow: 0 0 4px rgba(250, 204, 21, 0.45);
+    }
+    .stat-seg-off {
+      background: rgba(255, 255, 255, 0.1);
+    }
+  </style>
+</head>
+<body class="h-[100dvh] w-full text-slate-900 overflow-hidden flex flex-col">
+
+  <!-- Main Shell -->
+  <div class="safe-shell pokedex-frame w-full h-full flex flex-col gap-2 min-[600px]:gap-2.5 overflow-hidden">
+
+    <!-- Top Pokedex Visor Header -->
+    <header class="shrink-0 flex items-center justify-between gap-2 pb-2 min-[600px]:pb-1.5 border-b-2 border-[#8f1d18]/70">
+      <div class="flex items-center gap-2.5 min-[600px]:gap-3">
+        <!-- Blue Orb with CAM inside -->
+        <button id="headerCamBtn" type="button" aria-label="카메라 켜기" class="cam-orb w-14 h-14 rounded-full flex items-center justify-center text-white font-black text-xs tracking-wider active:scale-95 transition shrink-0">
+          <span>CAM</span>
+        </button>
+        <!-- Indicator Lights -->
+        <div class="flex items-center gap-2">
+          <span class="led-dot led-red w-3.5 h-3.5 rounded-full"></span>
+          <span class="led-dot led-yellow w-3.5 h-3.5 rounded-full"></span>
+          <span class="led-dot led-green w-3.5 h-3.5 rounded-full"></span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 min-[600px]:gap-2">
+        <button id="openApiModalBtn" type="button" class="dex-top-btn px-3 py-1.5 min-[600px]:px-3.5 min-[600px]:py-1.5 rounded-lg text-white text-[11px] min-[600px]:text-xs font-bold active:scale-95 transition">
+          API 키
+        </button>
+        <label for="fileInput" class="dex-top-btn cursor-pointer px-3 py-1.5 min-[600px]:px-3.5 min-[600px]:py-1.5 rounded-lg text-white text-[11px] min-[600px]:text-xs font-bold active:scale-95 transition">
+          사진 선택
+        </label>
+        <input id="fileInput" type="file" accept="image/*" class="hidden" />
+      </div>
+    </header>
+
+    <!-- Body: Folded = Single column zero-scroll / Unfolded = Left | Hinge | Right -->
+    <main class="book-grid flex-1 min-h-0 overflow-hidden">
+
+      <!-- ================= LEFT PAGE (Camera + Controls) ================= -->
+      <section class="flex-1 min-h-0 flex flex-col justify-between gap-2.5 min-[600px]:gap-2.5 min-[600px]:pr-2.5 min-[600px]:justify-start py-1 min-[600px]:py-0 overflow-hidden">
+
+        <!-- White Bezel Screen: Folded = exact 4:3 mockup ratio with red side margins; Unfolded = fills left panel -->
+        <div class="white-bezel w-[92%] mx-auto aspect-[4/3] max-h-[40dvh] shrink-0 min-[600px]:w-full min-[600px]:mx-0 min-[600px]:aspect-auto min-[600px]:max-h-none min-[600px]:flex-1 min-[600px]:min-h-0 rounded-2xl p-2 min-[600px]:p-2.5 flex flex-col gap-1.5 overflow-hidden">
+          <!-- Two tiny top sensors -->
+          <div class="shrink-0 flex items-center justify-center gap-3">
+            <span class="w-2 h-2 rounded-full bg-red-600 border border-red-950/60 shadow-inner"></span>
+            <span class="w-2 h-2 rounded-full bg-red-600 border border-red-950/60 shadow-inner"></span>
+          </div>
+
+          <!-- Inner Black Viewport -->
+          <div class="relative flex-1 min-h-0 w-full bg-[#132026] rounded-xl border border-slate-700 overflow-hidden flex flex-col">
+            <div class="relative flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden">
+              <!-- Live Video -->
+              <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+              <!-- Captured/Selected Photo -->
+              <img id="previewImage" alt="스캔 미리보기" class="w-full h-full object-contain hidden" />
+              <!-- Retro Pixel Sprite Mode (toggled by Red/Blue bars) -->
+              <div id="pixelView" class="hidden w-full h-full bg-[#c9d6be] flex-col items-center justify-center p-2 relative">
+                <span id="pixelNoLabel" class="absolute top-1.5 left-2.5 text-[11px] font-bold text-[#243322] font-mono">NO.0025</span>
+                <span id="pixelModeBadge" class="absolute top-1.5 right-2.5 text-[10px] font-bold text-[#243322]/75 font-mono">PIXEL</span>
+                <img id="pixelSpriteImg" src="" alt="도트 스프라이트" class="pixelated h-[76%] w-auto object-contain drop-shadow" />
+                <span id="pixelNameLabel" class="text-xs font-bold text-[#1d2b1b] tracking-wide mt-0.5">피카츄</span>
+              </div>
+              <!-- Placeholder -->
+              <div id="placeholderUI" class="text-center px-4 text-slate-300">
+                <p class="font-pokedex text-base min-[600px]:text-lg text-white mb-0.5">AI 포켓몬 스캐너 대기 중</p>
+                <p class="text-[11px] text-slate-400 leading-snug">
+                  파란 <span class="text-sky-300 font-semibold">CAM</span> 버튼으로 촬영하거나<br />
+                  <span class="text-white font-semibold">사진 선택</span>을 눌러 인식하세요.
+                </p>
+              </div>
+
+              <!-- Scanning Overlay -->
+              <div id="scanOverlay" class="absolute inset-0 bg-slate-950/80 backdrop-blur-xs flex flex-col items-center justify-center gap-2 px-4 text-center text-white">
+                <div class="w-8 h-8 border-4 border-sky-400 border-t-transparent rounded-full animate-spin"></div>
+                <p id="scanOverlayText" class="font-pokedex text-sm tracking-wide">AI로 포켓몬 분석 중...</p>
+              </div>
+            </div>
+
+            <!-- Status Bar inside bottom of viewport -->
+            <div class="shrink-0 flex items-center justify-between px-2.5 py-1 bg-[#0b161b] border-t border-slate-700/70 text-[10px] min-[600px]:text-[11px] font-semibold">
+              <span id="statusText" class="text-slate-200 truncate max-w-[70%]">대기 중</span>
+              <span id="apiBadge" class="text-emerald-400 shrink-0">API 미등록</span>
+            </div>
+          </div>
+
+          <!-- Bezel bottom row: Red dot + Speaker slits -->
+          <div class="shrink-0 flex items-center justify-between px-2">
+            <span class="led-dot led-red w-3 h-3 rounded-full ml-2"></span>
+            <div class="flex flex-col gap-[2.5px] w-11">
+              <span class="h-[2px] rounded-full bg-slate-600"></span>
+              <span class="h-[2px] rounded-full bg-slate-600"></span>
+              <span class="h-[2px] rounded-full bg-slate-600"></span>
+              <span class="h-[2px] rounded-full bg-slate-600"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Scan Bar Button (Folded position: above bottom deck) -->
+        <button id="captureBtn" type="button" class="folded-only shrink-0 w-[92%] mx-auto py-2.5 rounded-xl scan-action-btn font-pokedex text-base items-center justify-center active:scale-[0.98] transition">
+          촬영 / AI 포켓몬 인식
+        </button>
+
+        <!-- Bottom Controls Deck -->
+        <div class="shrink-0 w-[96%] mx-auto min-[600px]:w-full min-[600px]:mx-0 flex items-center justify-between gap-2 pt-0.5 pb-1 min-[600px]:pb-0">
+          <!-- Left cluster: Black shutter + Mini green LCD -->
+          <div class="flex flex-col items-center gap-2 shrink-0">
+            <button id="shutterBtn" type="button" aria-label="촬영 및 인식" class="black-round-btn w-11 h-11 rounded-full active:scale-90 transition"></button>
+            <div id="miniLcd" class="mini-lcd w-[70px] min-[600px]:w-[82px] h-10 rounded-lg flex flex-col items-center justify-center leading-tight px-1">
+              <span id="miniLcdTop" class="text-[9px] font-bold opacity-80">READY</span>
+              <span id="miniLcdNum" class="text-xs font-black tracking-tight">#0025</span>
+            </div>
+          </div>
+
+          <!-- Center cluster: Red/Blue view toggle bars + Folded compact card -->
+          <div class="flex-1 min-w-0 flex flex-col gap-2">
+            <!-- Red / Blue Toggle Bars (사진 ↔ 도트 픽셀 전환) -->
+            <div class="flex items-center justify-center gap-2.5">
+              <button id="viewPhotoBtn" type="button" title="촬영 사진 보기" class="pill-red flex-1 max-w-[68px] h-3 rounded-full active:scale-95 transition" aria-label="촬영 사진 보기"></button>
+              <button id="viewPixelBtn" type="button" title="도트(픽셀) 이미지 보기" class="pill-blue flex-1 max-w-[68px] h-3 rounded-full active:scale-95 transition" aria-label="도트 픽셀 이미지 보기"></button>
+            </div>
+
+            <!-- Compact Pokemon Card (Folded ONLY) -->
+            <div class="folded-only dex-screen rounded-xl p-2.5 flex-col gap-1.5 text-white overflow-hidden">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="w-12 h-12 rounded-lg bg-[#07161c] border border-[#235866] flex items-center justify-center shrink-0 p-0.5 overflow-hidden">
+                  <img id="foldSprite" src="" alt="포켓몬" class="w-full h-full object-contain pixelated" />
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-baseline gap-1 min-w-0">
+                    <span id="foldNumber" class="text-[10px] font-bold text-sky-300/80 font-mono shrink-0">#0025</span>
+                    <h2 id="foldName" class="font-pokedex text-lg text-[#d7f7ed] truncate leading-tight">피카츄</h2>
+                  </div>
+                  <div id="foldTypes" class="flex flex-wrap gap-1 mt-0.5"></div>
+                </div>
+              </div>
+              <p id="foldDesc" class="desc-clamp-2 text-[10px] text-slate-200/95 leading-snug bg-black/25 rounded-md px-1.5 py-1">
+                딱딱한 열매도 전기로 구워서 부드럽게 만든 뒤에 먹는 지혜를 가지고 있다
+              </p>
+              <div class="grid grid-cols-2 gap-1 text-center text-[10px]">
+                <div class="bg-black/25 rounded-md py-1 px-1">
+                  <span class="text-sky-200/70 block text-[9px] leading-none mb-0.5">키</span>
+                  <span id="foldHeight" class="font-bold text-white leading-none">0.4 m</span>
+                </div>
+                <div class="bg-black/25 rounded-md py-1 px-1">
+                  <span class="text-sky-200/70 block text-[9px] leading-none mb-0.5">몸무게</span>
+                  <span id="foldWeight" class="font-bold text-white leading-none">6.0 kg</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right cluster: Working D-Pad (◀ / ▶ for Prev / Next Pokemon) -->
+          <div class="shrink-0 relative w-[78px] h-[78px] min-[600px]:w-[84px] min-[600px]:h-[84px] flex items-center justify-center">
+            <!-- Vertical arm -->
+            <div class="dpad-arm absolute w-[26px] h-[72px] min-[600px]:w-[28px] min-[600px]:h-[80px] rounded-md flex flex-col justify-between overflow-hidden">
+              <button id="dpadUp" type="button" aria-label="위로" class="dpad-btn h-6 w-full">▲</button>
+              <button id="dpadDown" type="button" aria-label="아래로" class="dpad-btn h-6 w-full">▼</button>
+            </div>
+            <!-- Horizontal arm -->
+            <div class="dpad-arm absolute h-[26px] w-[72px] min-[600px]:h-[28px] min-[600px]:w-[80px] rounded-md flex items-center justify-between overflow-hidden">
+              <button id="dpadLeft" type="button" aria-label="이전 포켓몬" class="dpad-btn w-6 h-full">◀</button>
+              <button id="dpadRight" type="button" aria-label="다음 포켓몬" class="dpad-btn w-6 h-full">▶</button>
+            </div>
+            <!-- Center dimple -->
+            <div class="relative z-10 w-4 h-4 rounded-full bg-[#242629] border border-[#141517] shadow-inner pointer-events-none"></div>
+          </div>
+        </div>
+
+        <!-- Main Scan Bar Button (Unfolded position: bottom of left page) -->
+        <button id="captureBtnUnfolded" type="button" class="unfolded-only shrink-0 w-full py-2.5 rounded-xl scan-action-btn font-pokedex text-lg items-center justify-center active:scale-[0.98] transition">
+          촬영 / AI 포켓몬 인식
+        </button>
+      </section>
+
+      <!-- ================= CENTER HINGE (Unfolded ONLY) ================= -->
+      <div class="unfolded-only dex-hinge flex-col justify-between py-6 shrink-0 rounded-full mx-0.5">
+        <div class="hinge-ring h-3"></div>
+        <div class="hinge-ring h-3"></div>
+        <div class="hinge-ring h-3"></div>
+      </div>
+
+      <!-- ================= RIGHT PAGE: Full Spec Pokédex (Unfolded ONLY) ================= -->
+      <section class="unfolded-only min-h-0 flex-col pl-2.5 overflow-hidden">
+        <div id="rightScreenScroll" class="dex-screen dex-scroll flex-1 min-h-0 rounded-2xl p-3.5 text-white flex flex-col gap-2.5 overflow-y-auto">
+
+          <!-- Title & Genus -->
+          <div class="shrink-0">
+            <div class="flex items-baseline gap-2 flex-wrap">
+              <span id="pokeNumber" class="text-sm font-bold text-sky-300/90 font-mono">#0025</span>
+              <h2 id="pokeName" class="font-pokedex text-2xl text-[#d7f7ed] leading-none">피카츄</h2>
+              <span id="pokeEnName" class="text-sm font-semibold text-slate-300/85">(Pikachu)</span>
+            </div>
+            <p id="pokeGenus" class="text-xs text-sky-200/75 mt-1">쥐포켓몬</p>
+          </div>
+
+          <!-- Artwork + Basic Info -->
+          <div class="shrink-0 grid grid-cols-[120px_1fr] gap-3 items-start">
+            <div class="w-[120px] h-[120px] rounded-xl bg-[#07161c] border border-[#2d6978] flex items-center justify-center p-1.5 shadow-inner relative overflow-hidden">
+              <img id="pokeSprite" src="" alt="포켓몬 이미지" class="w-full h-full object-contain" />
+            </div>
+
+            <div class="min-w-0 flex flex-col gap-1.5">
+              <div id="pokeTypes" class="flex flex-wrap gap-1.5"></div>
+              <div class="text-xs space-y-1 mt-0.5">
+                <div class="flex gap-2">
+                  <span class="text-sky-200/70 w-12 shrink-0">키</span>
+                  <span id="pokeHeight" class="font-bold text-white">0.4 m</span>
+                </div>
+                <div class="flex gap-2">
+                  <span class="text-sky-200/70 w-12 shrink-0">몸무게</span>
+                  <span id="pokeWeight" class="font-bold text-white">6.0 kg</span>
+                </div>
+                <div class="flex gap-2 items-start">
+                  <span class="text-sky-200/70 w-12 shrink-0">특성</span>
+                  <div id="pokeAbilities" class="text-slate-100 leading-snug font-medium">정전기</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Base Stats (Yellow Segmented LED Bars) -->
+          <div class="shrink-0 border-t border-cyan-900/60 pt-2">
+            <h3 class="text-[11px] font-bold text-sky-200/80 mb-1.5">추가 정보 · 종족값</h3>
+            <div id="pokeStats" class="space-y-1"></div>
+          </div>
+
+          <!-- Evolution Chain -->
+          <div class="shrink-0 border-t border-cyan-900/60 pt-2">
+            <h3 class="text-[11px] font-bold text-sky-200/80 mb-1.5">진화 (터치하면 이동)</h3>
+            <div id="pokeEvo" class="flex items-center flex-wrap gap-1.5 min-h-[48px] text-xs text-slate-300">
+              불러오는 중...
+            </div>
+          </div>
+
+          <!-- Key Moves (4) -->
+          <div class="shrink-0 border-t border-cyan-900/60 pt-2">
+            <h3 class="text-[11px] font-bold text-sky-200/80 mb-1.5">주요 기술</h3>
+            <div id="pokeMoves" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Flavor Text -->
+          <div class="shrink-0 border border-cyan-700/50 bg-[#051217]/80 rounded-xl p-2.5">
+            <p id="pokeDesc" class="text-xs text-slate-100/95 leading-relaxed">
+              딱딱한 열매도 전기로 구워서 부드럽게 만든 뒤에 먹는 지혜를 가지고 있다
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- API Key Modal -->
+  <div id="apiModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl flex flex-col gap-3">
+      <h3 class="font-pokedex text-xl text-slate-900">Gemini API 키 설정</h3>
+      <p class="text-xs text-slate-500 leading-relaxed">
+        Google AI Studio에서 발급받은 API 키를 입력하세요. 키는 현재 기기의 브라우저 저장소(localStorage)에만 안전하게 저장됩니다.
+      </p>
+      <input id="apiKeyInput" type="password" placeholder="AIza..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+      <div class="flex items-center gap-2 pt-1">
+        <button id="saveApiKeyBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white text-sm font-bold active:scale-95 transition">저장</button>
+        <button id="closeApiModalBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-700 text-sm font-semibold active:scale-95 transition">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "gemini_pokedex_api_key";
+
+    // 기본 1순위: 가장 빠르고 혼잡 적은 gemini-3.5-flash-lite → 예비: gemini-helium → gemini-flash-latest
+    const MODEL_CHAIN = [
+      { id: "gemini-3.5-flash-lite", label: "3.5 Flash-Lite", thinkingMode: "level" },
+      { id: "gemini-helium", label: "Helium", thinkingMode: "level" },
+      { id: "gemini-flash-latest", label: "Flash 최신", thinkingMode: "budget" }
+    ];
+
+    const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
+    const MAX_ATTEMPTS_PER_MODEL = 1;
+    const ATTEMPT_TIMEOUT_MS = 7000;
+    const POKE_CACHE_KEY = "gemini_pokedex_fullcache_v2";
+    const MAX_DEX_ID = 1025;
+
+    // DOM
+    const headerCamBtn = document.getElementById("headerCamBtn");
+    const captureBtn = document.getElementById("captureBtn");
+    const captureBtnUnfolded = document.getElementById("captureBtnUnfolded");
+    const shutterBtn = document.getElementById("shutterBtn");
+    const fileInput = document.getElementById("fileInput");
+
+    const cameraVideo = document.getElementById("cameraVideo");
+    const previewImage = document.getElementById("previewImage");
+    const pixelView = document.getElementById("pixelView");
+    const pixelSpriteImg = document.getElementById("pixelSpriteImg");
+    const pixelNoLabel = document.getElementById("pixelNoLabel");
+    const pixelNameLabel = document.getElementById("pixelNameLabel");
+    const placeholderUI = document.getElementById("placeholderUI");
+    const scanOverlay = document.getElementById("scanOverlay");
+    const scanOverlayText = document.getElementById("scanOverlayText");
+    const statusText = document.getElementById("statusText");
+    const apiBadge = document.getElementById("apiBadge");
+
+    const miniLcdTop = document.getElementById("miniLcdTop");
+    const miniLcdNum = document.getElementById("miniLcdNum");
+
+    const viewPhotoBtn = document.getElementById("viewPhotoBtn");
+    const viewPixelBtn = document.getElementById("viewPixelBtn");
+
+    const dpadLeft = document.getElementById("dpadLeft");
+    const dpadRight = document.getElementById("dpadRight");
+    const dpadUp = document.getElementById("dpadUp");
+    const dpadDown = document.getElementById("dpadDown");
+    const rightScreenScroll = document.getElementById("rightScreenScroll");
+
+    const openApiModalBtn = document.getElementById("openApiModalBtn");
+    const closeApiModalBtn = document.getElementById("closeApiModalBtn");
+    const saveApiKeyBtn = document.getElementById("saveApiKeyBtn");
+    const apiModal = document.getElementById("apiModal");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+
+    // Folded card fields
+    const foldSprite = document.getElementById("foldSprite");
+    const foldNumber = document.getElementById("foldNumber");
+    const foldName = document.getElementById("foldName");
+    const foldTypes = document.getElementById("foldTypes");
+    const foldDesc = document.getElementById("foldDesc");
+    const foldHeight = document.getElementById("foldHeight");
+    const foldWeight = document.getElementById("foldWeight");
+
+    // Unfolded full spec fields
+    const pokeSprite = document.getElementById("pokeSprite");
+    const pokeNumber = document.getElementById("pokeNumber");
+    const pokeName = document.getElementById("pokeName");
+    const pokeEnName = document.getElementById("pokeEnName");
+    const pokeGenus = document.getElementById("pokeGenus");
+    const pokeTypes = document.getElementById("pokeTypes");
+    const pokeAbilities = document.getElementById("pokeAbilities");
+    const pokeStats = document.getElementById("pokeStats");
+    const pokeEvo = document.getElementById("pokeEvo");
+    const pokeMoves = document.getElementById("pokeMoves");
+    const pokeDesc = document.getElementById("pokeDesc");
+    const pokeHeight = document.getElementById("pokeHeight");
+    const pokeWeight = document.getElementById("pokeWeight");
+
+    let stream = null;
+    let isCameraActive = false;
+    let isScanning = false;
+    let currentDexId = 25;
+    let currentInfo = null;
+    let leftViewMode = "photo"; // "photo" | "pixel"
+    let hasCapturedPhoto = false;
+    let activeLoadSeq = 0;
+
+    const TYPE_KO = {
+      normal: ["노말", "bg-slate-500"],
+      fire: ["불꽃", "bg-orange-500"],
+      water: ["물", "bg-blue-500"],
+      electric: ["전기", "bg-yellow-500 text-slate-900"],
+      grass: ["풀", "bg-emerald-500"],
+      ice: ["얼음", "bg-cyan-400 text-slate-900"],
+      fighting: ["격투", "bg-red-700"],
+      poison: ["독", "bg-purple-600"],
+      ground: ["땅", "bg-amber-700"],
+      flying: ["비행", "bg-indigo-400"],
+      psychic: ["에스퍼", "bg-pink-500"],
+      bug: ["벌레", "bg-lime-600"],
+      rock: ["바위", "bg-stone-600"],
+      ghost: ["고스트", "bg-violet-700"],
+      dragon: ["드래곤", "bg-indigo-700"],
+      dark: ["악", "bg-neutral-800"],
+      steel: ["강철", "bg-zinc-500"],
+      fairy: ["페어리", "bg-rose-400"]
+    };
+
+    const STAT_KO = {
+      hp: "HP",
+      attack: "공격",
+      defense: "방어",
+      "special-attack": "특공",
+      "special-defense": "특방",
+      speed: "스피드"
+    };
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function padDex(id) {
+      return String(id).padStart(4, "0");
+    }
+
+    function capitalize(str) {
+      if (!str) return "";
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function getApiKey() {
+      return (localStorage.getItem(STORAGE_KEY) || "").trim();
+    }
+
+    function updateApiBadge() {
+      const key = getApiKey();
+      if (key) {
+        apiBadge.textContent = "API 연결됨";
+        apiBadge.className = "text-emerald-400 shrink-0";
+      } else {
+        apiBadge.textContent = "API 미등록";
+        apiBadge.className = "text-rose-400 shrink-0";
+      }
+    }
+
+    function setMiniLcd(topText, dexId) {
+      if (topText) miniLcdTop.textContent = topText;
+      if (typeof dexId === "number") miniLcdNum.textContent = `#${padDex(dexId)}`;
+    }
+
+    // 왼쪽 창 표시 모드 전환 (촬영 사진 / 도트 픽셀)
+    function applyLeftViewMode(mode) {
+      leftViewMode = mode;
+      viewPhotoBtn.classList.toggle("pill-active", mode === "photo");
+      viewPixelBtn.classList.toggle("pill-active", mode === "pixel");
+
+      if (mode === "pixel") {
+        stopCamera();
+        previewImage.classList.add("hidden");
+        placeholderUI.classList.add("hidden");
+        pixelView.classList.remove("hidden");
+        pixelView.classList.add("flex");
+        if (currentInfo) {
+          updatePixelScreen(currentInfo);
+          statusText.textContent = `${currentInfo.koName} 도트 화면`;
+        }
+      } else {
+        pixelView.classList.add("hidden");
+        pixelView.classList.remove("flex");
+        if (isCameraActive) {
+          cameraVideo.classList.remove("hidden");
+          previewImage.classList.add("hidden");
+          placeholderUI.classList.add("hidden");
+        } else if (hasCapturedPhoto) {
+          previewImage.classList.remove("hidden");
+          placeholderUI.classList.add("hidden");
+        } else {
+          previewImage.classList.add("hidden");
+          placeholderUI.classList.remove("hidden");
+        }
+      }
+    }
+
+    function updatePixelScreen(info) {
+      pixelNoLabel.textContent = `NO.${padDex(info.id)}`;
+      pixelNameLabel.textContent = info.koName;
+      pixelSpriteImg.src = info.pixelSprite || info.sprite || "";
+    }
+
+    viewPhotoBtn.addEventListener("click", () => applyLeftViewMode("photo"));
+    viewPixelBtn.addEventListener("click", () => applyLeftViewMode("pixel"));
+
+    // API Modal
+    openApiModalBtn.addEventListener("click", () => {
+      apiKeyInput.value = getApiKey();
+      apiModal.classList.remove("hidden");
+      apiModal.classList.add("flex");
+    });
+    closeApiModalBtn.addEventListener("click", () => {
+      apiModal.classList.add("hidden");
+      apiModal.classList.remove("flex");
+    });
+    saveApiKeyBtn.addEventListener("click", () => {
+      const val = apiKeyInput.value.trim();
+      if (val) {
+        localStorage.setItem(STORAGE_KEY, val);
+      } else {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+      updateApiBadge();
+      apiModal.classList.add("hidden");
+      apiModal.classList.remove("flex");
+      statusText.textContent = val ? "API 키가 저장되었습니다." : "API 키가 삭제되었습니다.";
+    });
+
+    // 이미지 축소 & 압축 (320px, JPEG 0.65 -> 초고속 전송)
+    function compressImage(sourceElement, maxSize = 320, quality = 0.65) {
+      const origW = sourceElement.videoWidth || sourceElement.naturalWidth || sourceElement.width;
+      const origH = sourceElement.videoHeight || sourceElement.naturalHeight || sourceElement.height;
+
+      let targetW = origW;
+      let targetH = origH;
+      if (origW > origH && origW > maxSize) {
+        targetH = Math.round((origH * maxSize) / origW);
+        targetW = maxSize;
+      } else if (origH >= origW && origH > maxSize) {
+        targetW = Math.round((origW * maxSize) / origH);
+        targetH = maxSize;
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(sourceElement, 0, 0, targetW, targetH);
+
+      const dataUrl = canvas.toDataURL("image/jpeg", quality);
+      return {
+        dataUrl,
+        base64: dataUrl.split(",")[1]
+      };
+    }
+
+    async function startCamera() {
+      try {
+        if (stream) {
+          stream.getTracks().forEach(t => t.stop());
+        }
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" },
+          audio: false
+        });
+        cameraVideo.srcObject = stream;
+        isCameraActive = true;
+        pixelView.classList.add("hidden");
+        pixelView.classList.remove("flex");
+        leftViewMode = "photo";
+        viewPhotoBtn.classList.add("pill-active");
+        viewPixelBtn.classList.remove("pill-active");
+        cameraVideo.classList.remove("hidden");
+        previewImage.classList.add("hidden");
+        placeholderUI.classList.add("hidden");
+        statusText.textContent = "카메라 준비 완료";
+        setMiniLcd("CAM ON");
+      } catch (err) {
+        console.error(err);
+        statusText.textContent = "카메라 권한 오류: 사진 선택을 이용하세요.";
+        setMiniLcd("CAM ERR");
+      }
+    }
+
+    function stopCamera() {
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+      }
+      isCameraActive = false;
+      cameraVideo.classList.add("hidden");
+    }
+
+    async function handleCaptureOrStart() {
+      if (isScanning) return;
+      if (!isCameraActive) {
+        await startCamera();
+        return;
+      }
+      const { dataUrl, base64 } = compressImage(cameraVideo, 320, 0.65);
+      stopCamera();
+      hasCapturedPhoto = true;
+      previewImage.src = dataUrl;
+      leftViewMode = "photo";
+      viewPhotoBtn.classList.add("pill-active");
+      viewPixelBtn.classList.remove("pill-active");
+      pixelView.classList.add("hidden");
+      pixelView.classList.remove("flex");
+      previewImage.classList.remove("hidden");
+      placeholderUI.classList.add("hidden");
+      await identifyPokemon(base64);
+    }
+
+    headerCamBtn.addEventListener("click", startCamera);
+    captureBtn.addEventListener("click", handleCaptureOrStart);
+    captureBtnUnfolded.addEventListener("click", handleCaptureOrStart);
+    shutterBtn.addEventListener("click", handleCaptureOrStart);
+
+    // 십자패드 (좌/우: 이전·다음 도감 번호 / 상/하: 오른쪽 화면 스크롤 또는 도트 토글)
+    function goRelativeDex(delta) {
+      let nextId = currentDexId + delta;
+      if (nextId < 1) nextId = MAX_DEX_ID;
+      if (nextId > MAX_DEX_ID) nextId = 1;
+      currentDexId = nextId;
+      setMiniLcd("LOAD..", nextId);
+      statusText.textContent = `#${padDex(nextId)} 도감 불러오는 중...`;
+      loadPokemonByIdOrName(nextId, "", true);
+    }
+
+    dpadLeft.addEventListener("click", () => goRelativeDex(-1));
+    dpadRight.addEventListener("click", () => goRelativeDex(1));
+    dpadUp.addEventListener("click", () => {
+      if (window.innerWidth >= 600 && rightScreenScroll) {
+        rightScreenScroll.scrollBy({ top: -120, behavior: "smooth" });
+      } else {
+        applyLeftViewMode(leftViewMode === "pixel" ? "photo" : "pixel");
+      }
+    });
+    dpadDown.addEventListener("click", () => {
+      if (window.innerWidth >= 600 && rightScreenScroll) {
+        rightScreenScroll.scrollBy({ top: 120, behavior: "smooth" });
+      } else {
+        applyLeftViewMode(leftViewMode === "pixel" ? "photo" : "pixel");
+      }
+    });
+
+    // 갤러리 사진 선택
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file || isScanning) return;
+      stopCamera();
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = async () => {
+          const { dataUrl, base64 } = compressImage(img, 320, 0.65);
+          hasCapturedPhoto = true;
+          previewImage.src = dataUrl;
+          leftViewMode = "photo";
+          viewPhotoBtn.classList.add("pill-active");
+          viewPixelBtn.classList.remove("pill-active");
+          pixelView.classList.add("hidden");
+          pixelView.classList.remove("flex");
+          previewImage.classList.remove("hidden");
+          placeholderUI.classList.add("hidden");
+          await identifyPokemon(base64);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    });
+
+    function buildPayload(base64Data, thinkingMode) {
+      const generationConfig = {
+        temperature: 0,
+        maxOutputTokens: 16
+      };
+      if (thinkingMode === "budget") {
+        generationConfig.thinkingConfig = { thinkingBudget: 0 };
+      } else if (thinkingMode === "level") {
+        generationConfig.thinkingConfig = { thinkingLevel: "MINIMAL" };
+      }
+
+      return {
+        contents: [
+          {
+            parts: [
+              {
+                text: "Identify the Pokemon in this image. Reply ONLY with its lowercase English PokeAPI slug (e.g. pikachu, bulbasaur, charizard). If none, reply: unknown"
+              },
+              {
+                inline_data: {
+                  mime_type: "image/jpeg",
+                  data: base64Data
+                }
+              }
+            ]
+          }
+        ],
+        generationConfig
+      };
+    }
+
+    async function callGeminiOnce(apiKey, modelId, base64Data, thinkingMode) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), ATTEMPT_TIMEOUT_MS);
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(buildPayload(base64Data, thinkingMode)),
+          signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+
+        if (!res.ok) {
+          const errText = await res.text();
+          const err = new Error(`API 오류 (${res.status})`);
+          err.status = res.status;
+          err.body = errText;
+          throw err;
+        }
+
+        const data = await res.json();
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        return (
+          parts
+            .filter(p => typeof p?.text === "string" && !p.thought)
+            .map(p => p.text)
+            .join(" ")
+            .trim() || (parts[0]?.text || "")
+        );
+      } catch (err) {
+        clearTimeout(timeoutId);
+        throw err;
+      }
+    }
+
+    async function identifyPokemon(base64Data) {
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        statusText.textContent = "먼저 상단 API 키를 등록하세요.";
+        openApiModalBtn.click();
+        return;
+      }
+
+      isScanning = true;
+      setMiniLcd("SCAN..");
+      scanOverlay.classList.add("show");
+      let lastError = null;
+
+      try {
+        let rawText = null;
+        let usedModel = null;
+
+        for (let mIdx = 0; mIdx < MODEL_CHAIN.length; mIdx++) {
+          const model = MODEL_CHAIN[mIdx];
+          let activeThinkingMode = model.thinkingMode;
+
+          for (let attempt = 1; attempt <= MAX_ATTEMPTS_PER_MODEL; attempt++) {
+            const msg = mIdx === 0 && attempt === 1
+              ? "AI로 포켓몬 분석 중..."
+              : `예비 모델(${model.label})로 전환 중...`;
+            scanOverlayText.textContent = msg;
+            statusText.textContent = msg;
+
+            try {
+              rawText = await callGeminiOnce(apiKey, model.id, base64Data, activeThinkingMode);
+              usedModel = model;
+              break;
+            } catch (err) {
+              lastError = err;
+              console.warn(`[${model.id}] 실패:`, err);
+
+              if (err.status === 401 || err.status === 403) {
+                throw new Error("API 키가 유효하지 않거나 권한이 없습니다.");
+              }
+              if (err.status === 404) break;
+
+              if (err.status === 400 && activeThinkingMode !== "none" && /thinking/i.test(err.body || "")) {
+                activeThinkingMode = "none";
+                try {
+                  rawText = await callGeminiOnce(apiKey, model.id, base64Data, "none");
+                  usedModel = model;
+                  break;
+                } catch (retryErr) {
+                  lastError = retryErr;
+                  if (retryErr.status === 404) break;
+                }
+              }
+
+              const isTransient = err.name === "AbortError" || RETRYABLE_STATUS.has(err.status) || !err.status;
+              if (!isTransient) break;
+
+              if (attempt < MAX_ATTEMPTS_PER_MODEL) {
+                await sleep(350 * attempt);
+              }
+            }
+          }
+
+          if (rawText !== null) break;
+        }
+
+        if (rawText === null) {
+          throw lastError || new Error("모든 모델 응답에 실패했습니다.");
+        }
+
+        const pokeKey = rawText.trim().toLowerCase().replace(/[^a-z0-9-]/g, "");
+        if (!pokeKey || pokeKey === "unknown") {
+          statusText.textContent = "포켓몬을 찾지 못했습니다. 다시 촬영해보세요.";
+          setMiniLcd("NO HIT");
+          return;
+        }
+
+        const modelSuffix = usedModel && usedModel.id !== MODEL_CHAIN[0].id
+          ? ` (${usedModel.label})`
+          : "";
+        statusText.textContent = `인식됨: ${pokeKey}${modelSuffix} (조회 중...)`;
+        await loadPokemonByIdOrName(pokeKey, modelSuffix, false);
+      } catch (err) {
+        console.error(err);
+        setMiniLcd("ERROR");
+        statusText.textContent = err.name === "AbortError"
+          ? "응답 시간 초과. 다시 시도해주세요."
+          : "실패: " + (err.message || err);
+      } finally {
+        isScanning = false;
+        scanOverlayText.textContent = "AI로 포켓몬 분석 중...";
+        scanOverlay.classList.remove("show");
+      }
+    }
+
+    // 캐시 헬퍼
+    function getPokeCache() {
+      try {
+        return JSON.parse(localStorage.getItem(POKE_CACHE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function setPokeCache(key, entry) {
+      try {
+        const cache = getPokeCache();
+        // 저장 공간 보호 (최대 120마리)
+        const keys = Object.keys(cache);
+        if (keys.length > 240) {
+          keys.slice(0, 60).forEach(k => delete cache[k]);
+        }
+        cache[String(key)] = entry;
+        localStorage.setItem(POKE_CACHE_KEY, JSON.stringify(cache));
+      } catch {
+        // 용량 초과 무시
+      }
+    }
+
+    function renderTypesInto(container, types, small = false) {
+      container.innerHTML = "";
+      types.forEach(typeName => {
+        const [label, colorClass] = TYPE_KO[typeName] || [typeName, "bg-slate-600"];
+        const badge = document.createElement("span");
+        badge.className = small
+          ? `px-1.5 py-0.5 rounded-full text-[9px] font-bold text-white leading-none ${colorClass}`
+          : `px-2.5 py-0.5 rounded-full text-xs font-bold text-white shadow ${colorClass}`;
+        badge.textContent = label;
+        container.appendChild(badge);
+      });
+    }
+
+    function renderStats(stats) {
+      pokeStats.innerHTML = "";
+      const totalSegs = 10;
+      stats.forEach(st => {
+        const label = STAT_KO[st.name] || st.name;
+        const filled = Math.max(1, Math.min(totalSegs, Math.round((st.value / 150) * totalSegs)));
+        const row = document.createElement("div");
+        row.className = "grid grid-cols-[44px_30px_1fr] items-center gap-1.5 text-[11px]";
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "text-sky-100/85 font-semibold";
+        nameEl.textContent = label;
+
+        const valEl = document.createElement("span");
+        valEl.className = "text-white font-bold font-mono text-right";
+        valEl.textContent = st.value;
+
+        const barWrap = document.createElement("div");
+        barWrap.className = "grid grid-cols-10 gap-1";
+        for (let i = 0; i < totalSegs; i++) {
+          const seg = document.createElement("span");
+          seg.className = `h-2.5 rounded-[2px] ${i < filled ? "stat-seg-on" : "stat-seg-off"}`;
+          barWrap.appendChild(seg);
+        }
+
+        row.appendChild(nameEl);
+        row.appendChild(valEl);
+        row.appendChild(barWrap);
+        pokeStats.appendChild(row);
+      });
+    }
+
+    function renderAbilities(abilities) {
+      if (!abilities || abilities.length === 0) {
+        pokeAbilities.textContent = "정보 없음";
+        return;
+      }
+      pokeAbilities.innerHTML = "";
+      abilities.forEach(ab => {
+        const line = document.createElement("div");
+        line.textContent = ab.isHidden ? `${ab.label} (숨겨진 특성)` : ab.label;
+        if (ab.isHidden) line.className = "text-sky-200/75 text-[11px]";
+        pokeAbilities.appendChild(line);
+      });
+    }
+
+    function renderEvolutions(evos) {
+      pokeEvo.innerHTML = "";
+      if (!evos || evos.length === 0) {
+        pokeEvo.textContent = "진화 정보 없음";
+        return;
+      }
+      evos.forEach((ev, idx) => {
+        if (idx > 0) {
+          const arrow = document.createElement("span");
+          arrow.className = "text-sky-300/70 text-xs font-bold px-0.5";
+          arrow.textContent = "→";
+          pokeEvo.appendChild(arrow);
+        }
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-lg border transition active:scale-95 ${
+          ev.id === currentDexId
+            ? "border-amber-300/80 bg-amber-400/15"
+            : "border-cyan-900/60 bg-black/25 hover:border-sky-400/60"
+        }`;
+        const img = document.createElement("img");
+        img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${ev.id}.png`;
+        img.alt = ev.koName;
+        img.className = "w-9 h-9 object-contain pixelated";
+        const label = document.createElement("span");
+        label.className = "text-[10px] font-semibold text-slate-100 leading-none";
+        label.textContent = ev.koName;
+
+        btn.appendChild(img);
+        btn.appendChild(label);
+        btn.addEventListener("click", () => {
+          currentDexId = ev.id;
+          loadPokemonByIdOrName(ev.id, "", true);
+        });
+        pokeEvo.appendChild(btn);
+      });
+    }
+
+    function renderMoves(moves) {
+      pokeMoves.innerHTML = "";
+      if (!moves || moves.length === 0) {
+        const empty = document.createElement("span");
+        empty.className = "text-xs text-slate-400";
+        empty.textContent = "정보 없음";
+        pokeMoves.appendChild(empty);
+        return;
+      }
+      moves.forEach(m => {
+        const pill = document.createElement("span");
+        pill.className = "px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#103644] border border-cyan-600/50 text-sky-100";
+        pill.textContent = m;
+        pokeMoves.appendChild(pill);
+      });
+    }
+
+    function renderPokemonCore(info, modelSuffix = "", fromDpad = false) {
+      currentDexId = info.id;
+      currentInfo = info;
+      const numStr = `#${padDex(info.id)}`;
+
+      // Mini LCD
+      setMiniLcd(fromDpad ? "DEX" : "OK", info.id);
+
+      // Folded card
+      foldNumber.textContent = numStr;
+      foldName.textContent = info.koName;
+      foldDesc.textContent = info.koFlavor;
+      foldHeight.textContent = `${(info.height / 10).toFixed(1)} m`;
+      foldWeight.textContent = `${(info.weight / 10).toFixed(1)} kg`;
+      foldSprite.src = info.pixelSprite || info.sprite || "";
+      renderTypesInto(foldTypes, info.types, true);
+
+      // Unfolded right screen
+      pokeNumber.textContent = numStr;
+      pokeName.textContent = info.koName;
+      pokeEnName.textContent = `(${capitalize(info.name)})`;
+      pokeGenus.textContent = info.genus || "";
+      pokeHeight.textContent = `${(info.height / 10).toFixed(1)} m`;
+      pokeWeight.textContent = `${(info.weight / 10).toFixed(1)} kg`;
+      pokeDesc.textContent = info.koFlavor;
+      pokeSprite.src = info.sprite || info.pixelSprite || "";
+      renderTypesInto(pokeTypes, info.types, false);
+      renderStats(info.stats || []);
+
+      if (info.abilities) renderAbilities(info.abilities);
+      else pokeAbilities.textContent = "불러오는 중...";
+
+      if (info.evolutions) renderEvolutions(info.evolutions);
+      else pokeEvo.textContent = "불러오는 중...";
+
+      if (info.moves) renderMoves(info.moves);
+      else pokeMoves.innerHTML = '<span class="text-[11px] text-slate-400">불러오는 중...</span>';
+
+      // 도트 화면이 켜져 있을 때 D-Pad 등으로 넘기면 도트 그림도 즉시 교체
+      updatePixelScreen(info);
+
+      statusText.textContent = fromDpad
+        ? `${numStr} ${info.koName}`
+        : `${info.koName} 인식 완료!${modelSuffix}`;
+    }
+
+    async function fetchJsonSafe(url) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        return await res.json();
+      } catch {
+        return null;
+      }
+    }
+
+    function extractEvoNodes(node, list = []) {
+      if (!node) return list;
+      const m = (node.species?.url || "").match(/\/pokemon-species\/(\d+)\//);
+      if (m) {
+        list.push({ id: Number(m[1]), name: node.species.name, url: node.species.url });
+      }
+      if (Array.isArray(node.evolves_to) && node.evolves_to.length > 0) {
+        // 일반 진화 라인을 깔끔하게 보여주기 위해 최대 3마리 분기까지만 포함
+        node.evolves_to.slice(0, 3).forEach(child => extractEvoNodes(child, list));
+      }
+      return list;
+    }
+
+    async function hydrateExtraDetails(info, rawPokemon, rawSpecies, cacheKey, seq) {
+      // 1. 특성 한글명 병렬 조회
+      const abilityPromises = (rawPokemon.abilities || []).slice(0, 3).map(async a => {
+        const data = await fetchJsonSafe(a.ability.url);
+        const ko = data?.names?.find(n => n.language.name === "ko")?.name;
+        return { label: ko || a.ability.name, isHidden: Boolean(a.is_hidden) };
+      });
+
+      // 2. 진화 체인 조회
+      const evoPromise = (async () => {
+        const chainUrl = rawSpecies.evolution_chain?.url;
+        if (!chainUrl) return [];
+        const chainData = await fetchJsonSafe(chainUrl);
+        const nodes = extractEvoNodes(chainData?.chain, []).slice(0, 4);
+        const resolved = await Promise.all(
+          nodes.map(async nd => {
+            const sp = await fetchJsonSafe(nd.url);
+            const ko = sp?.names?.find(n => n.language.name === "ko")?.name;
+            return { id: nd.id, koName: ko || nd.name };
+          })
+        );
+        return resolved;
+      })();
+
+      // 3. 주요 기술 4개 (레벨업 기술 우선)
+      const movePromise = (async () => {
+        const allMoves = rawPokemon.moves || [];
+        const levelMoves = allMoves
+          .filter(m => m.version_group_details?.some(d => d.move_learn_method?.name === "level-up" && d.level_learned_at > 0))
+          .sort((a, b) => {
+            const al = Math.min(...a.version_group_details.filter(d => d.level_learned_at > 0).map(d => d.level_learned_at));
+            const bl = Math.min(...b.version_group_details.filter(d => d.level_learned_at > 0).map(d => d.level_learned_at));
+            return al - bl;
+          });
+        const picks = (levelMoves.length >= 4 ? levelMoves : allMoves).slice(0, 4);
+        const names = await Promise.all(
+          picks.map(async m => {
+            const mv = await fetchJsonSafe(m.move.url);
+            return mv?.names?.find(n => n.language.name === "ko")?.name || m.move.name;
+          })
+        );
+        return names;
+      })();
+
+      const [abilities, evolutions, moves] = await Promise.all([
+        Promise.all(abilityPromises),
+        evoPromise,
+        movePromise
+      ]);
+
+      if (seq !== activeLoadSeq) return; // 사용자가 이미 다른 포켓몬으로 이동함
+
+      const fullInfo = { ...info, abilities, evolutions, moves };
+      currentInfo = fullInfo;
+      renderAbilities(abilities);
+      renderEvolutions(evolutions);
+      renderMoves(moves);
+
+      setPokeCache(cacheKey, fullInfo);
+      setPokeCache(fullInfo.id, fullInfo);
+      setPokeCache(fullInfo.name, fullInfo);
+    }
+
+    async function loadPokemonByIdOrName(idOrName, modelSuffix = "", fromDpad = false) {
+      const seq = ++activeLoadSeq;
+      const cacheKey = String(idOrName).toLowerCase();
+      const cached = getPokeCache()[cacheKey];
+      if (cached && cached.abilities && cached.evolutions && cached.moves) {
+        renderPokemonCore(cached, modelSuffix, fromDpad);
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(idOrName)}`);
+        if (!res.ok) throw new Error("도감 정보를 찾을 수 없습니다.");
+        const p = await res.json();
+
+        const speciesRes = await fetch(p.species.url);
+        const species = await speciesRes.json();
+
+        if (seq !== activeLoadSeq) return;
+
+        const koName = species.names.find(n => n.language.name === "ko")?.name || p.name;
+        const koGenus = species.genera?.find(g => g.language.name === "ko")?.genus || "";
+        const koFlavor = species.flavor_text_entries
+          .find(f => f.language.name === "ko")?.flavor_text
+          .replace(/[\n\f\r]/g, " ") || "도감 설명 정보가 없습니다.";
+
+        const info = {
+          id: p.id,
+          name: p.name,
+          koName,
+          genus: koGenus,
+          koFlavor,
+          height: p.height,
+          weight: p.weight,
+          sprite:
+            p.sprites?.other?.["official-artwork"]?.front_default ||
+            p.sprites?.front_default ||
+            "",
+          pixelSprite:
+            p.sprites?.front_default ||
+            p.sprites?.other?.["official-artwork"]?.front_default ||
+            "",
+          types: p.types.map(t => t.type.name),
+          stats: p.stats.map(s => ({ name: s.stat.name, value: s.base_stat }))
+        };
+
+        // 핵심 정보 즉시 렌더링 → 이후 특성/진화/기술 병렬 채우기
+        renderPokemonCore(info, modelSuffix, fromDpad);
+        hydrateExtraDetails(info, p, species, cacheKey, seq);
+      } catch (err) {
+        console.error(err);
+        if (seq === activeLoadSeq) {
+          setMiniLcd("NO DATA");
+          statusText.textContent = `도감 조회 실패: ${idOrName}`;
+        }
+      }
+    }
+
+    // 초기화
+    updateApiBadge();
+    viewPhotoBtn.classList.add("pill-active");
+    loadPokemonByIdOrName(25, "", true);
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+</body>
+</html>
