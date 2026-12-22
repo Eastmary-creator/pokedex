@@ -719,7 +719,7 @@
     const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
     const MAX_ATTEMPTS_PER_MODEL = 1;
     const ATTEMPT_TIMEOUT_MS = 7000;
-    const POKE_CACHE_KEY = "gemini_pokedex_fullcache_v4";
+    const POKE_CACHE_KEY = "gemini_pokedex_fullcache_v5";
     const RECENT_KEY = "gemini_pokedex_recent_v1";
     const MAX_DEX_ID = 1025;
 
@@ -983,9 +983,9 @@
     }
 
     const GEN_KO = {
-      "generation-i": "1세대", "generation-ii": "2세대", "generation-iii": "3세대",
-      "generation-iv": "4세대", "generation-v": "5세대", "generation-vi": "6세대",
-      "generation-vii": "7세대", "generation-viii": "8세대", "generation-ix": "9세대"
+      "generation-i": "1세대 (적녹)", "generation-ii": "2세대 (금은)", "generation-iii": "3세대 (RS)",
+      "generation-iv": "4세대 (DP)", "generation-v": "5세대 (BW)", "generation-vi": "6세대 (XY)",
+      "generation-vii": "7세대 (SM)", "generation-viii": "8세대 (SWSH)", "generation-ix": "9세대 (SV)"
     };
     const HABITAT_KO = {
       "cave": "동굴", "forest": "숲", "grassland": "초원", "mountain": "산",
