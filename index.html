@@ -1010,9 +1010,14 @@
 
     // 십자패드 (좌/우: 이전·다음 도감 번호 / 상/하: 오른쪽 화면 스크롤 또는 도트 토글)
     function goRelativeDex(delta) {
-      let nextId = currentDexId + delta;
-      if (nextId < 1) nextId = MAX_DEX_ID;
-      if (nextId > MAX_DEX_ID) nextId = 1;
+      let nextId;
+      if (currentDexId === 0) {
+        nextId = delta > 0 ? 1 : MAX_DEX_ID;
+      } else {
+        nextId = currentDexId + delta;
+        if (nextId < 1) nextId = MAX_DEX_ID;
+        if (nextId > MAX_DEX_ID) nextId = 1;
+      }
       currentDexId = nextId;
       setMiniLcd("LOAD..", nextId);
       statusText.textContent = `#${padDex(nextId)} 도감 불러오는 중...`;
@@ -1554,10 +1559,55 @@
       }
     }
 
-    // 초기화
+    // 초기화: 진짜 포켓몬 도감처럼 대기 화면(#----)으로 시작
+    function renderStandbyState() {
+      currentDexId = 0;
+      currentInfo = null;
+      setMiniLcd("READY");
+      miniLcdNum.textContent = "#----";
+
+      // 물음표/포켓볼 실루엣 SVG (깨진 이미지 아이콘 방지)
+      const standbySvg = "data:image/svg+xml;utf8," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#2d6978" stroke-width="5" opacity="0.55"/>
+          <path d="M8 50 H92" stroke="#2d6978" stroke-width="5" opacity="0.55"/>
+          <circle cx="50" cy="50" r="14" fill="#07161c" stroke="#38bdf8" stroke-width="4" opacity="0.65"/>
+          <circle cx="50" cy="50" r="5" fill="#38bdf8" opacity="0.55"/>
+        </svg>`
+      );
+
+      // 접힘 카드 대기 상태
+      foldNumber.textContent = "#----";
+      foldName.textContent = "스캔 대기 중";
+      foldTypes.innerHTML = "";
+      foldDesc.textContent = "카메라로 포켓몬을 비추거나 사진 선택을 눌러 스캔하세요.";
+      foldHeight.textContent = "-- m";
+      foldWeight.textContent = "-- kg";
+      foldSprite.src = standbySvg;
+      foldSprite.classList.remove("pixelated");
+      foldSprite.style.transform = "scale(0.82)";
+
+      // 펼침 우측 도감 대기 상태
+      pokeNumber.textContent = "#----";
+      pokeName.textContent = "스캔 대기 중";
+      pokeEnName.textContent = "";
+      pokeGenus.textContent = "AI 포켓몬 도감";
+      pokeTypes.innerHTML = "";
+      pokeHeight.textContent = "-- m";
+      pokeWeight.textContent = "-- kg";
+      pokeAbilities.textContent = "스캔 후 표시됩니다";
+      pokeStats.innerHTML = "";
+      pokeEvo.textContent = "스캔 후 표시됩니다";
+      pokeMoves.innerHTML = '<span class="text-xs text-slate-400">스캔 후 표시됩니다</span>';
+      pokeDesc.textContent = "파란 CAM 버튼이나 촬영 버튼을 눌러 포켓몬을 스캔하세요. (십자패드 ◀ / ▶ 로 1번부터 도감 탐색)";
+      pokeSprite.src = standbySvg;
+
+      statusText.textContent = "스캔 대기 중";
+    }
+
     updateApiBadge();
-    viewPhotoBtn.classList.add("pill-active");
-    loadPokemonByIdOrName(25, "", true);
+    syncPillActiveUI();
+    renderStandbyState();
   </script>
 
   <script>
