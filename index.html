@@ -317,10 +317,10 @@
     <main class="book-grid flex-1 min-h-0 overflow-hidden">
 
       <!-- ================= LEFT PAGE (Camera + Controls) ================= -->
-      <section class="flex-1 min-h-0 flex flex-col justify-between gap-2.5 min-[600px]:gap-2.5 min-[600px]:pr-2.5 min-[600px]:justify-start py-1 min-[600px]:py-0 overflow-hidden">
+      <section class="flex-1 min-h-0 flex flex-col gap-2.5 min-[600px]:gap-2.5 min-[600px]:pr-2.5 pt-1 min-[600px]:pt-0 overflow-hidden">
 
-        <!-- White Bezel Screen: Folded = exact 4:3 mockup ratio with red side margins; Unfolded = fills left panel -->
-        <div class="white-bezel w-[92%] mx-auto aspect-[4/3] max-h-[40dvh] shrink-0 min-[600px]:w-full min-[600px]:mx-0 min-[600px]:aspect-auto min-[600px]:max-h-none min-[600px]:flex-1 min-[600px]:min-h-0 rounded-2xl p-2 min-[600px]:p-2.5 flex flex-col gap-1.5 overflow-hidden">
+        <!-- White Bezel Screen: Folded = compact upper-middle mockup size; Unfolded = fills left panel -->
+        <div class="white-bezel w-[88%] mx-auto h-[34dvh] max-h-[290px] min-h-[190px] shrink-0 min-[600px]:w-full min-[600px]:mx-0 min-[600px]:h-auto min-[600px]:max-h-none min-[600px]:min-h-0 min-[600px]:flex-1 rounded-2xl p-2 min-[600px]:p-2.5 flex flex-col gap-1.5 overflow-hidden">
           <!-- Two tiny top sensors -->
           <div class="shrink-0 flex items-center justify-center gap-3">
             <span class="w-2 h-2 rounded-full bg-red-600 border border-red-950/60 shadow-inner"></span>
@@ -377,61 +377,61 @@
         </div>
 
         <!-- Main Scan Bar Button (Folded position: above bottom deck) -->
-        <button id="captureBtn" type="button" class="folded-only shrink-0 w-[92%] mx-auto py-2.5 rounded-xl scan-action-btn font-pokedex text-base items-center justify-center active:scale-[0.98] transition">
+        <button id="captureBtn" type="button" class="folded-only shrink-0 w-[88%] mx-auto py-3 rounded-xl scan-action-btn font-pokedex text-lg items-center justify-center active:scale-[0.98] transition">
           촬영 / AI 포켓몬 인식
         </button>
 
-        <!-- Bottom Controls Deck -->
-        <div class="shrink-0 w-[96%] mx-auto min-[600px]:w-full min-[600px]:mx-0 flex items-center justify-between gap-2 pt-0.5 pb-1 min-[600px]:pb-0">
+        <!-- Bottom Controls Deck: Folded fills remaining space comfortably like mockup -->
+        <div class="flex-1 min-h-0 min-[600px]:flex-none w-[97%] mx-auto min-[600px]:w-full min-[600px]:mx-0 flex items-center justify-between gap-2.5 py-1 min-[600px]:py-0">
           <!-- Left cluster: Black shutter + Mini green LCD -->
-          <div class="flex flex-col items-center gap-2 shrink-0">
-            <button id="shutterBtn" type="button" aria-label="촬영 및 인식" class="black-round-btn w-11 h-11 rounded-full active:scale-90 transition"></button>
-            <div id="miniLcd" class="mini-lcd w-[70px] min-[600px]:w-[82px] h-10 rounded-lg flex flex-col items-center justify-center leading-tight px-1">
+          <div class="flex flex-col items-center justify-center gap-3 shrink-0">
+            <button id="shutterBtn" type="button" aria-label="촬영 및 인식" class="black-round-btn w-12 h-12 min-[600px]:w-11 min-[600px]:h-11 rounded-full active:scale-90 transition"></button>
+            <div id="miniLcd" class="mini-lcd w-[74px] min-[600px]:w-[82px] h-11 min-[600px]:h-10 rounded-lg flex flex-col items-center justify-center leading-tight px-1">
               <span id="miniLcdTop" class="text-[9px] font-bold opacity-80">READY</span>
               <span id="miniLcdNum" class="text-xs font-black tracking-tight">#0025</span>
             </div>
           </div>
 
-          <!-- Center cluster: Red/Blue view toggle bars + Folded compact card -->
-          <div class="flex-1 min-w-0 flex flex-col gap-2">
-            <!-- Red / Blue Toggle Bars (사진 ↔ 도트 픽셀 전환) -->
-            <div class="flex items-center justify-center gap-2.5">
-              <button id="viewPhotoBtn" type="button" title="촬영 사진 보기" class="pill-red flex-1 max-w-[68px] h-3 rounded-full active:scale-95 transition" aria-label="촬영 사진 보기"></button>
-              <button id="viewPixelBtn" type="button" title="도트(픽셀) 이미지 보기" class="pill-blue flex-1 max-w-[68px] h-3 rounded-full active:scale-95 transition" aria-label="도트 픽셀 이미지 보기"></button>
+          <!-- Center cluster: Red/Blue view toggle bars + Folded chunky card -->
+          <div class="flex-1 min-w-0 h-full min-[600px]:h-auto flex flex-col justify-center gap-2.5 min-[600px]:gap-2">
+            <!-- Red / Blue Toggle Bars (접힘: 아래 카드 그림 ↔ 도트 / 펼침: 왼쪽 창 사진 ↔ 도트) -->
+            <div class="shrink-0 flex items-center justify-center gap-3">
+              <button id="viewPhotoBtn" type="button" title="애니/촬영 이미지 보기" class="pill-red flex-1 max-w-[74px] h-3.5 rounded-full active:scale-95 transition" aria-label="공식 이미지 / 촬영 사진 보기"></button>
+              <button id="viewPixelBtn" type="button" title="도트(픽셀) 이미지 보기" class="pill-blue flex-1 max-w-[74px] h-3.5 rounded-full active:scale-95 transition" aria-label="도트 픽셀 이미지 보기"></button>
             </div>
 
-            <!-- Compact Pokemon Card (Folded ONLY) -->
-            <div class="folded-only dex-screen rounded-xl p-2.5 flex-col gap-1.5 text-white overflow-hidden">
-              <div class="flex items-center gap-2 min-w-0">
-                <div class="w-12 h-12 rounded-lg bg-[#07161c] border border-[#235866] flex items-center justify-center shrink-0 p-0.5 overflow-hidden">
-                  <img id="foldSprite" src="" alt="포켓몬" class="w-full h-full object-contain pixelated" />
+            <!-- Compact Pokemon Card (Folded ONLY — bigger & roomier like mockup) -->
+            <div class="folded-only dex-screen flex-1 max-h-[215px] min-h-[152px] rounded-xl p-3 flex-col justify-between gap-2 text-white overflow-hidden">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-16 h-16 rounded-xl bg-[#07161c] border border-[#2d6978] flex items-center justify-center shrink-0 p-1 overflow-hidden shadow-inner">
+                  <img id="foldSprite" src="" alt="포켓몬" class="w-full h-full object-contain" />
                 </div>
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-baseline gap-1 min-w-0">
-                    <span id="foldNumber" class="text-[10px] font-bold text-sky-300/80 font-mono shrink-0">#0025</span>
-                    <h2 id="foldName" class="font-pokedex text-lg text-[#d7f7ed] truncate leading-tight">피카츄</h2>
+                <div class="min-w-0 flex-1 flex flex-col justify-center gap-1">
+                  <div class="flex items-baseline gap-1.5 min-w-0">
+                    <span id="foldNumber" class="text-[11px] font-bold text-sky-300/85 font-mono shrink-0">#0025</span>
+                    <h2 id="foldName" class="font-pokedex text-xl text-[#d7f7ed] truncate leading-tight">피카츄</h2>
                   </div>
-                  <div id="foldTypes" class="flex flex-wrap gap-1 mt-0.5"></div>
+                  <div id="foldTypes" class="flex flex-wrap gap-1.5"></div>
                 </div>
               </div>
-              <p id="foldDesc" class="desc-clamp-2 text-[10px] text-slate-200/95 leading-snug bg-black/25 rounded-md px-1.5 py-1">
+              <p id="foldDesc" class="desc-clamp-2 text-[11px] text-slate-100/95 leading-snug bg-black/30 rounded-lg px-2 py-1.5 border border-cyan-900/40">
                 딱딱한 열매도 전기로 구워서 부드럽게 만든 뒤에 먹는 지혜를 가지고 있다
               </p>
-              <div class="grid grid-cols-2 gap-1 text-center text-[10px]">
-                <div class="bg-black/25 rounded-md py-1 px-1">
-                  <span class="text-sky-200/70 block text-[9px] leading-none mb-0.5">키</span>
-                  <span id="foldHeight" class="font-bold text-white leading-none">0.4 m</span>
+              <div class="grid grid-cols-2 gap-1.5 text-center">
+                <div class="bg-black/30 border border-cyan-900/40 rounded-lg py-1.5 px-1">
+                  <span class="text-sky-200/75 block text-[10px] leading-none mb-1">키</span>
+                  <span id="foldHeight" class="text-xs font-bold text-white leading-none">0.4 m</span>
                 </div>
-                <div class="bg-black/25 rounded-md py-1 px-1">
-                  <span class="text-sky-200/70 block text-[9px] leading-none mb-0.5">몸무게</span>
-                  <span id="foldWeight" class="font-bold text-white leading-none">6.0 kg</span>
+                <div class="bg-black/30 border border-cyan-900/40 rounded-lg py-1.5 px-1">
+                  <span class="text-sky-200/75 block text-[10px] leading-none mb-1">몸무게</span>
+                  <span id="foldWeight" class="text-xs font-bold text-white leading-none">6.0 kg</span>
                 </div>
               </div>
             </div>
           </div>
 
           <!-- Right cluster: Working D-Pad (◀ / ▶ for Prev / Next Pokemon) -->
-          <div class="shrink-0 relative w-[78px] h-[78px] min-[600px]:w-[84px] min-[600px]:h-[84px] flex items-center justify-center">
+          <div class="shrink-0 relative w-[84px] h-[84px] flex items-center justify-center">
             <!-- Vertical arm -->
             <div class="dpad-arm absolute w-[26px] h-[72px] min-[600px]:w-[28px] min-[600px]:h-[80px] rounded-md flex flex-col justify-between overflow-hidden">
               <button id="dpadUp" type="button" aria-label="위로" class="dpad-btn h-6 w-full">▲</button>
@@ -627,9 +627,14 @@
     let isScanning = false;
     let currentDexId = 25;
     let currentInfo = null;
-    let leftViewMode = "photo"; // "photo" | "pixel"
+    let foldCardSpriteMode = "art"; // 접은 화면 하단 카드: "art"(공식 애니 그림) | "pixel"(도트)
+    let leftViewMode = "photo"; // 펼친 화면 왼쪽 창: "photo"(촬영 사진) | "pixel"(도트)
     let hasCapturedPhoto = false;
     let activeLoadSeq = 0;
+
+    function isFoldedScreen() {
+      return window.innerWidth < 600;
+    }
 
     const TYPE_KO = {
       normal: ["노말", "bg-slate-500"],
@@ -694,36 +699,73 @@
       if (typeof dexId === "number") miniLcdNum.textContent = `#${padDex(dexId)}`;
     }
 
-    // 왼쪽 창 표시 모드 전환 (촬영 사진 / 도트 픽셀)
-    function applyLeftViewMode(mode) {
-      leftViewMode = mode;
-      viewPhotoBtn.classList.toggle("pill-active", mode === "photo");
-      viewPixelBtn.classList.toggle("pill-active", mode === "pixel");
+    function updateFoldCardSprite() {
+      if (!currentInfo) return;
+      if (foldCardSpriteMode === "pixel") {
+        foldSprite.src = currentInfo.pixelSprite || currentInfo.sprite || "";
+        foldSprite.classList.add("pixelated");
+      } else {
+        foldSprite.src = currentInfo.sprite || currentInfo.pixelSprite || "";
+        foldSprite.classList.remove("pixelated");
+      }
+    }
 
-      if (mode === "pixel") {
-        stopCamera();
+    function syncPillActiveUI() {
+      if (isFoldedScreen()) {
+        viewPhotoBtn.classList.toggle("pill-active", foldCardSpriteMode === "art");
+        viewPixelBtn.classList.toggle("pill-active", foldCardSpriteMode === "pixel");
+      } else {
+        viewPhotoBtn.classList.toggle("pill-active", leftViewMode === "photo");
+        viewPixelBtn.classList.toggle("pill-active", leftViewMode === "pixel");
+      }
+    }
+
+    function restoreLeftCameraOrPhoto() {
+      pixelView.classList.add("hidden");
+      pixelView.classList.remove("flex");
+      if (isCameraActive) {
+        cameraVideo.classList.remove("hidden");
         previewImage.classList.add("hidden");
         placeholderUI.classList.add("hidden");
-        pixelView.classList.remove("hidden");
-        pixelView.classList.add("flex");
+      } else if (hasCapturedPhoto) {
+        previewImage.classList.remove("hidden");
+        placeholderUI.classList.add("hidden");
+      } else {
+        previewImage.classList.add("hidden");
+        placeholderUI.classList.remove("hidden");
+      }
+    }
+
+    // 빨강/파랑 막대 버튼 동작:
+    // - 접은 상태(<600px): 위쪽 캠 화면은 유지하고 아래쪽 카드의 그림만 '공식 애니 그림 ↔ 도트' 전환
+    // - 펼친 상태(≥600px): 왼쪽 흰색 베젤 창을 '촬영 사진 ↔ 도트 화면' 전환
+    function applyModeToggle(targetMode) {
+      if (isFoldedScreen()) {
+        foldCardSpriteMode = targetMode === "pixel" ? "pixel" : "art";
+        updateFoldCardSprite();
+        restoreLeftCameraOrPhoto();
+        syncPillActiveUI();
         if (currentInfo) {
-          updatePixelScreen(currentInfo);
-          statusText.textContent = `${currentInfo.koName} 도트 화면`;
+          statusText.textContent = foldCardSpriteMode === "pixel"
+            ? `${currentInfo.koName} 도트 그림`
+            : `${currentInfo.koName} 공식 이미지`;
         }
       } else {
-        pixelView.classList.add("hidden");
-        pixelView.classList.remove("flex");
-        if (isCameraActive) {
-          cameraVideo.classList.remove("hidden");
+        leftViewMode = targetMode === "pixel" ? "pixel" : "photo";
+        if (leftViewMode === "pixel") {
+          stopCamera();
           previewImage.classList.add("hidden");
           placeholderUI.classList.add("hidden");
-        } else if (hasCapturedPhoto) {
-          previewImage.classList.remove("hidden");
-          placeholderUI.classList.add("hidden");
+          pixelView.classList.remove("hidden");
+          pixelView.classList.add("flex");
+          if (currentInfo) {
+            updatePixelScreen(currentInfo);
+            statusText.textContent = `${currentInfo.koName} 도트 화면`;
+          }
         } else {
-          previewImage.classList.add("hidden");
-          placeholderUI.classList.remove("hidden");
+          restoreLeftCameraOrPhoto();
         }
+        syncPillActiveUI();
       }
     }
 
@@ -733,8 +775,25 @@
       pixelSpriteImg.src = info.pixelSprite || info.sprite || "";
     }
 
-    viewPhotoBtn.addEventListener("click", () => applyLeftViewMode("photo"));
-    viewPixelBtn.addEventListener("click", () => applyLeftViewMode("pixel"));
+    viewPhotoBtn.addEventListener("click", () => applyModeToggle("photo"));
+    viewPixelBtn.addEventListener("click", () => applyModeToggle("pixel"));
+    window.addEventListener("resize", () => {
+      if (isFoldedScreen()) restoreLeftCameraOrPhoto();
+      syncPillActiveUI();
+    });
+
+    // 안드로이드 일부 기기 상단바 이중 숨김 시도 (첫 터치 시 1회 가볍게 요청)
+    let fullscreenTried = false;
+    document.addEventListener("pointerdown", () => {
+      if (fullscreenTried) return;
+      fullscreenTried = true;
+      const el = document.documentElement;
+      if (!document.fullscreenElement && el.requestFullscreen) {
+        try {
+          el.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+        } catch {}
+      }
+    }, { passive: true });
 
     // API Modal
     openApiModalBtn.addEventListener("click", () => {
@@ -863,17 +922,17 @@
     dpadLeft.addEventListener("click", () => goRelativeDex(-1));
     dpadRight.addEventListener("click", () => goRelativeDex(1));
     dpadUp.addEventListener("click", () => {
-      if (window.innerWidth >= 600 && rightScreenScroll) {
+      if (!isFoldedScreen() && rightScreenScroll) {
         rightScreenScroll.scrollBy({ top: -120, behavior: "smooth" });
       } else {
-        applyLeftViewMode(leftViewMode === "pixel" ? "photo" : "pixel");
+        applyModeToggle(foldCardSpriteMode === "pixel" ? "photo" : "pixel");
       }
     });
     dpadDown.addEventListener("click", () => {
-      if (window.innerWidth >= 600 && rightScreenScroll) {
+      if (!isFoldedScreen() && rightScreenScroll) {
         rightScreenScroll.scrollBy({ top: 120, behavior: "smooth" });
       } else {
-        applyLeftViewMode(leftViewMode === "pixel" ? "photo" : "pixel");
+        applyModeToggle(foldCardSpriteMode === "pixel" ? "photo" : "pixel");
       }
     });
 
@@ -1220,7 +1279,7 @@
       foldDesc.textContent = info.koFlavor;
       foldHeight.textContent = `${(info.height / 10).toFixed(1)} m`;
       foldWeight.textContent = `${(info.weight / 10).toFixed(1)} kg`;
-      foldSprite.src = info.pixelSprite || info.sprite || "";
+      updateFoldCardSprite();
       renderTypesInto(foldTypes, info.types, true);
 
       // Unfolded right screen
