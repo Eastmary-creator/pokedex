@@ -358,6 +358,28 @@
     .stat-seg-off {
       background: rgba(255, 255, 255, 0.1);
     }
+
+    /* ===== 앱 업데이트 버튼 · 새 버전 알림 빨간 점 (v1.0.1) ===== */
+    .upd-top-btn { position: relative; }
+    .upd-dot {
+      display: block;
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 13px;
+      height: 13px;
+      border-radius: 9999px;
+      background: #ff2424;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1.5px rgba(70, 6, 6, 0.75), 0 0 9px rgba(255, 50, 50, 0.95);
+      animation: updPulse 1.3s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .upd-dot.hidden { display: none !important; }
+    @keyframes updPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.18); opacity: 0.88; }
+    }
   </style>
 </head>
 <body class="h-[100dvh] w-full text-slate-900 overflow-hidden flex flex-col">
@@ -383,6 +405,10 @@
       <div class="flex items-center gap-1.5 min-[600px]:gap-2 -mt-5 min-[600px]:mt-0">
         <button id="openApiModalBtn" type="button" class="dex-top-btn px-3 py-1.5 min-[600px]:px-3.5 rounded-lg text-white text-[11px] min-[600px]:text-xs font-bold active:scale-95 transition">
           API 키
+        </button>
+        <button id="openUpdateModalBtn" type="button" aria-label="앱 업데이트" title="앱 업데이트 (APK)" class="upd-top-btn dex-top-btn relative px-2 py-1.5 min-[600px]:px-2.5 rounded-lg text-white text-[11px] min-[600px]:text-xs font-bold active:scale-95 transition shrink-0">
+          앱
+          <span id="updDot" class="upd-dot hidden" aria-hidden="true"></span>
         </button>
         <label for="fileInput" class="dex-top-btn cursor-pointer px-3 py-1.5 min-[600px]:px-3.5 rounded-lg text-white text-[11px] min-[600px]:text-xs font-bold active:scale-95 transition">
           사진 선택
@@ -709,6 +735,29 @@
         <button id="saveApiKeyBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white text-sm font-bold active:scale-95 transition">저장</button>
         <button id="closeApiModalBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-700 text-sm font-semibold active:scale-95 transition">닫기</button>
       </div>
+    </div>
+  </div>
+
+  <!-- App Update Modal (APK) -->
+  <div id="updateModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-pokedex text-xl text-slate-900">앱 업데이트</h3>
+        <span id="updNewBadge" class="hidden px-2.5 py-1 rounded-full bg-red-600 text-white text-[10px] font-extrabold tracking-wide">● 새 버전 있음</span>
+      </div>
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 px-3.5 py-3 flex flex-col gap-1">
+        <div id="updLatestLine" class="text-sm font-extrabold text-slate-800 leading-snug">최신 버전 확인 중…</div>
+        <div id="updDateLine" class="text-[11px] text-slate-500 leading-snug"></div>
+        <div id="updSeenLine" class="text-[10px] text-slate-400 leading-snug"></div>
+      </div>
+      <div id="updStatusLine" class="text-[11px] font-semibold text-slate-500 leading-snug min-h-[16px]"></div>
+      <a id="updMainDl" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-xl bg-red-600 text-white text-sm font-extrabold text-center active:scale-95 transition shadow-lg shadow-red-600/25">⬇ 폴드용 APK 받기</a>
+      <a id="updOtherDl" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2 rounded-xl bg-white border border-slate-300 text-slate-600 text-[11px] font-bold text-center active:scale-95 transition">S26 Ultra용 APK도 받기</a>
+      <div class="flex items-center gap-2">
+        <button id="updCheckBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold active:scale-95 transition">업데이트 확인</button>
+        <button id="updDoneBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold active:scale-95 transition">설치 완료 (알림 끄기)</button>
+      </div>
+      <button id="closeUpdateModalBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-200 text-slate-700 text-sm font-semibold active:scale-95 transition">닫기</button>
     </div>
   </div>
 
@@ -2232,6 +2281,221 @@
 
       statusText.textContent = "스캔 대기 중";
     }
+
+
+    /* ============================================================
+       앱 업데이트 (APK) — GitHub Releases apk-latest 자동 확인
+       · 새 빌드가 올라오면 상단 '앱' 버튼 우상단에 빨간 점 표시
+       · 6시간 캐시 + '업데이트 확인' 수동 재조회
+       ============================================================ */
+    (function initDexUpdater() {
+      const DEX_DEVICE = "fold";
+      const DEVICE_LABEL = { fold: "폴드", s26u: "S26 Ultra" };
+      const OTHER_DEVICE = { fold: "s26u", s26u: "fold" };
+      const RELEASE_API = "https://api.github.com/repos/Eastmary-creator/pokedex/releases/tags/apk-latest";
+      const CACHE_KEY = "pokedex_apk_cache_v1";
+      const SEEN_KEY = "pokedex_apk_seen_" + DEX_DEVICE;
+      const TTL_MS = 6 * 60 * 60 * 1000;
+      const ASSET_RE = { fold: /^pokedex-fold-.*\.apk$/i, s26u: /^pokedex-s26u-.*\.apk$/i };
+      const FALLBACK_URL = {
+        fold: "https://github.com/Eastmary-creator/pokedex/releases/download/apk-latest/pokedex-fold-v1.0.apk",
+        s26u: "https://github.com/Eastmary-creator/pokedex/releases/download/apk-latest/pokedex-s26u-v1.0.apk"
+      };
+
+      const btn = document.getElementById("openUpdateModalBtn");
+      const dot = document.getElementById("updDot");
+      const modal = document.getElementById("updateModal");
+      const elBadge = document.getElementById("updNewBadge");
+      const elLatest = document.getElementById("updLatestLine");
+      const elDate = document.getElementById("updDateLine");
+      const elSeen = document.getElementById("updSeenLine");
+      const elMsg = document.getElementById("updStatusLine");
+      const mainDl = document.getElementById("updMainDl");
+      const otherDl = document.getElementById("updOtherDl");
+      const checkBtn = document.getElementById("updCheckBtn");
+      const doneBtn = document.getElementById("updDoneBtn");
+      const closeBtn = document.getElementById("closeUpdateModalBtn");
+      if (!btn || !modal) return;
+
+      const state = { assets: null, error: false, busy: false };
+
+      function getSeen() { try { return localStorage.getItem(SEEN_KEY) || ""; } catch (e) { return ""; } }
+      function setSeen(v) { try { localStorage.setItem(SEEN_KEY, v); } catch (e) {} }
+      function assetId(a) { return a ? a.name + "@" + (a.updated_at || "") : ""; }
+      function versionOf(a) {
+        const m = /-(v\d+(?:\.\d+)*)\.apk$/i.exec((a && a.name) || "");
+        return m ? m[1].toLowerCase() : "";
+      }
+      function fmtDate(iso) {
+        if (!iso) return "";
+        try {
+          return new Date(iso).toLocaleString("ko-KR", {
+            timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
+            hour: "2-digit", minute: "2-digit", hour12: false
+          });
+        } catch (e) { return String(iso).slice(0, 10); }
+      }
+      function mineAsset() { return (state.assets && state.assets[DEX_DEVICE]) || null; }
+      function otherAsset() { return (state.assets && state.assets[OTHER_DEVICE[DEX_DEVICE]]) || null; }
+      function hasUnseen() {
+        const a = mineAsset();
+        const seen = getSeen();
+        return !!(a && seen && assetId(a) !== seen);
+      }
+      function normalizeRelease(rel) {
+        const assets = {};
+        ((rel && rel.assets) || []).forEach((a) => {
+          const item = {
+            name: a.name || "",
+            updated_at: a.updated_at || a.updatedAt || "",
+            url: a.browser_download_url || "",
+            size: a.size || 0
+          };
+          if (ASSET_RE.fold.test(item.name)) assets.fold = item;
+          else if (ASSET_RE.s26u.test(item.name)) assets.s26u = item;
+        });
+        return { name: (rel && rel.name) || "", published_at: (rel && rel.published_at) || "", assets: assets };
+      }
+
+      function render() {
+        const mine = mineAsset();
+        const other = otherAsset();
+        const unseen = hasUnseen();
+
+        /* 헤더 '앱' 버튼 우상단 빨간 점 */
+        if (dot) dot.classList.toggle("hidden", !unseen);
+        btn.setAttribute("aria-label", unseen ? "앱 업데이트 — 새 버전 있음" : "앱 업데이트");
+        btn.setAttribute("title", unseen ? "앱 업데이트 — 새 버전 있음" : "앱 업데이트 (APK)");
+        btn.classList.toggle("has-update", unseen);
+
+        /* 모달 */
+        if (elBadge) elBadge.classList.toggle("hidden", !unseen);
+        if (state.busy) {
+          elLatest.textContent = "최신 버전 확인 중…";
+          elDate.textContent = "GitHub 릴리즈(apk-latest) 확인 중";
+          elMsg.textContent = "";
+          elMsg.className = "text-[11px] font-semibold text-slate-500 leading-snug min-h-[16px]";
+        } else if (mine) {
+          const ver = versionOf(mine);
+          elLatest.textContent = (ver ? "최신 버전 " + ver + " · " : "최신 빌드 · ") + DEVICE_LABEL[DEX_DEVICE] + "용";
+          elDate.textContent = fmtDate(mine.updated_at) + " 업로드" + (mine.size ? " · " + Math.round(mine.size / 1024) + " KB" : "");
+          if (unseen) {
+            elMsg.textContent = "새 버전이 나왔어요! 설치파일을 받아 덮어쓰기로 설치하세요.";
+            elMsg.className = "text-[11px] font-bold text-red-600 leading-snug min-h-[16px]";
+          } else if (state.error) {
+            elMsg.textContent = "최신 정보를 불러오지 못해 이전에 확인한 정보를 보여 주고 있어요.";
+            elMsg.className = "text-[11px] font-semibold text-amber-600 leading-snug min-h-[16px]";
+          } else {
+            elMsg.textContent = "최신 빌드예요. 새 빌드가 올라오면 앱 버튼에 빨간 점이 떠요.";
+            elMsg.className = "text-[11px] font-semibold text-emerald-600 leading-snug min-h-[16px]";
+          }
+        } else if (state.error) {
+          elLatest.textContent = "업데이트 정보를 불러오지 못했어요";
+          elDate.textContent = "네트워크 확인 후 '업데이트 확인'을 눌러 다시 시도해 주세요.";
+          elMsg.textContent = "";
+          elMsg.className = "text-[11px] font-semibold text-amber-600 leading-snug min-h-[16px]";
+        } else {
+          elLatest.textContent = "최신 버전 확인 중…";
+          elDate.textContent = "";
+          elMsg.textContent = "";
+        }
+
+        if (elSeen) {
+          const seen = getSeen();
+          if (seen) {
+            const parts = seen.split("@");
+            elSeen.textContent = "이 기기 확인: " + parts[0] + (parts[1] ? " (" + fmtDate(parts[1]) + ")" : "");
+          } else {
+            elSeen.textContent = "이 기기 확인 기록 없음";
+          }
+        }
+
+        mainDl.href = (mine && mine.url) || FALLBACK_URL[DEX_DEVICE];
+        mainDl.textContent = "⬇ " + DEVICE_LABEL[DEX_DEVICE] + "용 APK 받기";
+        otherDl.href = (other && other.url) || FALLBACK_URL[OTHER_DEVICE[DEX_DEVICE]];
+        otherDl.textContent = DEVICE_LABEL[OTHER_DEVICE[DEX_DEVICE]] + "용 APK도 받기";
+        checkBtn.disabled = state.busy;
+        checkBtn.textContent = state.busy ? "확인 중…" : "업데이트 확인";
+        doneBtn.disabled = !mine;
+      }
+
+      function applyRelease(release) {
+        state.assets = (release && release.assets) || {};
+        state.error = false;
+        const mine = mineAsset();
+        /* 최초 방문: 지금 최신 빌드를 '확인함' 기준으로 저장 → 다음 새 빌드부터 빨간 점 표시 */
+        if (mine && !getSeen()) setSeen(assetId(mine));
+        render();
+      }
+
+      async function checkForUpdate(force) {
+        if (state.busy) return false;
+        let cached = null;
+        try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (e) {}
+        if (cached && cached.release && !state.assets) applyRelease(cached.release);
+        if (!force && cached && cached.release && cached.at && (Date.now() - cached.at) < TTL_MS) {
+          return true;
+        }
+        state.busy = true;
+        render();
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 8000);
+          let res;
+          try {
+            res = await fetch(RELEASE_API, {
+              cache: "no-store",
+              headers: { Accept: "application/vnd.github+json" },
+              signal: ctrl.signal
+            });
+          } finally {
+            clearTimeout(timer);
+          }
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const rel = normalizeRelease(await res.json());
+          state.busy = false;
+          try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), release: rel })); } catch (e) {}
+          applyRelease(rel);
+          return true;
+        } catch (e) {
+          state.busy = false;
+          state.error = true;
+          try {
+            const c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+            if (c && c.release && c.release.assets) state.assets = c.release.assets;
+          } catch (e2) {}
+          render();
+          return false;
+        }
+      }
+
+      function openModal() {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        render();
+        checkForUpdate(false);
+      }
+      function closeModal() {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      btn.addEventListener("click", openModal);
+      closeBtn.addEventListener("click", closeModal);
+      modal.addEventListener("click", (ev) => { if (ev.target === modal) closeModal(); });
+      checkBtn.addEventListener("click", () => { checkForUpdate(true); });
+      doneBtn.addEventListener("click", () => {
+        const mine = mineAsset();
+        if (!mine) return;
+        setSeen(assetId(mine));
+        render();
+        doneBtn.textContent = "✓ 알림 꺼짐";
+        setTimeout(() => { doneBtn.textContent = "설치 완료 (알림 끄기)"; }, 1600);
+      });
+
+      render();
+      checkForUpdate(false);
+    })();
 
     updateApiBadge();
     syncPillActiveUI();
