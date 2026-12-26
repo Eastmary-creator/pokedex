@@ -2404,7 +2404,7 @@
     /* ============================================================
        앱 업데이트 (APK) — GitHub Releases apk-latest 자동 확인
        · 새 빌드가 올라오면 상단 '앱' 버튼 우상단에 빨간 점 표시
-       · 6시간 캐시 + '업데이트 확인' 수동 재조회
+       · v1.0.2 — 30분 캐시 + '업데이트 확인' 수동 재조회 + 백그라운드/탭 복귀 시 30분 지났으면 재확인
        ============================================================ */
     (function initDexUpdater() {
       const DEX_DEVICE = "s26u";
@@ -2413,7 +2413,7 @@
       const RELEASE_API = "https://api.github.com/repos/Eastmary-creator/pokedex/releases/tags/apk-latest";
       const CACHE_KEY = "pokedex_apk_cache_v1";
       const SEEN_KEY = "pokedex_apk_seen_" + DEX_DEVICE;
-      const TTL_MS = 6 * 60 * 60 * 1000;
+      const TTL_MS = 30 * 60 * 1000; /* v1.0.2 — 6시간 → 30분 캐시 */
       const ASSET_RE = { fold: /^pokedex-fold-.*\.apk$/i, s26u: /^pokedex-s26u-.*\.apk$/i };
       const FALLBACK_URL = {
         fold: "https://github.com/Eastmary-creator/pokedex/releases/download/apk-latest/pokedex-fold-v1.0.apk",
@@ -2613,6 +2613,11 @@
 
       render();
       checkForUpdate(false);
+      /* v1.0.2 — 백그라운드/탭 복귀 시에도 마지막 확인 후 30분이 지났으면 자동 재확인 (30분 이내면 캐시 사용) */
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") checkForUpdate(false);
+      });
+      window.addEventListener("focus", () => { checkForUpdate(false); });
     })();
 
     updateApiBadge();
